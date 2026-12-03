@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Number & CNIC Portal — Support & Notifications</title>
+  <title>Number &amp; CNIC Portal — WhatsApp Chat &amp; Admin</title>
   <style>
     :root {
       --bg: #070b14;
@@ -12,6 +12,9 @@
       --border: #24324d;
       --accent: #38bdf8;
       --accent-2: #818cf8;
+      --wa-bg: #0b141a;
+      --wa-in: #202c33;
+      --wa-out: #005c4b;
       --success: #22c55e;
       --warning: #f59e0b;
       --danger: #f43f5e;
@@ -36,7 +39,7 @@
     }
 
     .app-shell {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -46,12 +49,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      background: rgba(16, 24, 39, 0.9);
+      background: rgba(16, 24, 39, 0.92);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       padding: 14px 20px;
       border-radius: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .brand {
@@ -105,22 +108,22 @@
     }
 
     .card {
-      background: rgba(16, 24, 39, 0.94);
+      background: rgba(16, 24, 39, 0.95);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
       margin-bottom: 20px;
     }
 
     .auth-layout {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1fr 1fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 840px) {
       .auth-layout {
         grid-template-columns: 1fr;
       }
@@ -132,8 +135,8 @@
 
     .muted {
       color: var(--muted);
-      font-size: 13.5px;
-      margin: 0 0 16px;
+      font-size: 13px;
+      margin: 0 0 14px;
       line-height: 1.45;
     }
 
@@ -144,7 +147,7 @@
       background: var(--panel-2);
       padding: 6px;
       border-radius: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .tab-btn {
@@ -164,7 +167,7 @@
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     label {
@@ -181,19 +184,19 @@
       align-items: center;
     }
 
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 11px 13px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      font-size: 14.5px;
+      font-size: 14px;
       outline: none;
       font-family: inherit;
     }
 
-    input:focus, select:focus, textarea:focus {
+    input:focus, select:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
     }
@@ -213,9 +216,9 @@
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 10px 15px;
+      padding: 10px 14px;
       font-weight: 600;
-      font-size: 13.5px;
+      font-size: 13px;
       cursor: pointer;
       transition: transform 0.12s ease;
     }
@@ -281,11 +284,12 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.3fr 0.9fr;
+      grid-template-columns: 1.25fr 0.95fr;
       gap: 20px;
+      align-items: start;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 840px) {
       .grid-2 {
         grid-template-columns: 1fr;
       }
@@ -293,7 +297,7 @@
 
     .search-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     .result-card {
@@ -301,7 +305,7 @@
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px;
+      padding: 16px;
     }
 
     .result-header {
@@ -318,8 +322,8 @@
       background: rgba(7, 11, 20, 0.55);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
 
     .record-block:last-child {
@@ -327,7 +331,7 @@
     }
 
     .record-tag {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--accent-2);
       margin-bottom: 8px;
@@ -368,60 +372,70 @@
       word-break: break-word;
     }
 
-    /* Chat & Support Assistant */
-    .chat-box {
-      background: var(--panel-2);
+    /* WhatsApp Style Chat Window */
+    .wa-window {
+      background: var(--wa-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      max-height: 290px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .wa-header {
+      background: #1f2c34;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .wa-messages {
+      padding: 12px;
+      height: 250px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
 
-    .bubble {
-      max-width: 85%;
-      padding: 10px 13px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      line-height: 1.45;
+    .wa-msg {
+      max-width: 82%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+      word-break: break-word;
     }
 
-    .bubble.user {
+    .wa-msg.outgoing {
       align-self: flex-end;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06101d;
-      font-weight: 500;
+      background: var(--wa-out);
+      color: #e9edef;
+      border-top-right-radius: 2px;
     }
 
-    .bubble.bot {
+    .wa-msg.incoming {
       align-self: flex-start;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
+      background: var(--wa-in);
+      color: #e9edef;
+      border-top-left-radius: 2px;
     }
 
-    .bubble.admin {
-      align-self: flex-start;
-      background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #dcfce7;
-    }
-
-    .bubble small {
+    .wa-meta {
       display: block;
-      font-size: 10.5px;
-      opacity: 0.78;
-      margin-top: 4px;
+      font-size: 10px;
+      color: rgba(233, 237, 239, 0.72);
+      margin-top: 3px;
+      text-align: right;
     }
 
     .list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       margin-top: 12px;
     }
 
@@ -487,17 +501,17 @@
     <div class="topbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>Number & CNIC Portal</span>
+        <span>Number &amp; CNIC Portal</span>
       </div>
       <div class="nav-actions">
-        <button type="button" class="btn btn-outline" id="enableNotifBtn">Enable Notifications</button>
+        <button type="button" class="btn btn-outline" id="notifPermBtn">Allow Browser Notifications</button>
         <span class="badge" id="sessionBadge">Guest</span>
         <span class="badge badge-warn hidden" id="timerBadge"></span>
         <button class="btn btn-outline hidden" id="logoutBtn">Logout</button>
       </div>
     </div>
 
-    <!-- AUTH + AI ADMIN CONTACT ASSISTANT -->
+    <!-- AUTH + WHATSAPP-STYLE SUPPORT CHAT -->
     <section id="authSection" class="auth-layout">
       <div class="card">
         <div class="tabs">
@@ -527,7 +541,7 @@
         <!-- SIGN UP FORM -->
         <form id="signupForm" class="hidden">
           <h2>Sign Up</h2>
-          <p class="muted">Account request Admin Panel mein jayegi. Admin time duration approve karega.</p>
+          <p class="muted">Request Admin Panel mein jayegi. Admin time duration approve karega.</p>
           <div class="field">
             <label for="signupName">Full Name</label>
             <input type="text" id="signupName" placeholder="Apna naam likhein" required />
@@ -548,22 +562,24 @@
         </form>
       </div>
 
-      <!-- AI SUPPORT ASSISTANT (FOR EXPIRED / PENDING / NEW USERS) -->
+      <!-- GUEST / PENDING / EXPIRED WHATSAPP CHAT WITH ADMIN -->
       <div class="card">
-        <h2>Admin Contact Assistant</h2>
-        <p class="muted">Agar aap ka account pending ya expired hai, to apna 11-digit number darj karke Admin ko direct message bhejein. Admin ka reply sirf aap ko milega.</p>
+        <h2>Admin WhatsApp Chat</h2>
+        <p class="muted">Apna 11-digit number likhein—yahan se alag WhatsApp-style chat shuru hogi aur save rahegi. Admin ka reply sirf isi number ki chat mein aayega.</p>
         <div class="field">
           <label for="guestChatPhone">Aap ka 11-Digit Number</label>
           <input type="text" id="guestChatPhone" class="digits-11" maxlength="11" inputmode="numeric" placeholder="03XXXXXXXXX" />
         </div>
-        <div class="chat-box" id="guestChatBox">
-          <div class="bubble bot">
-            Assalam-o-Alaikum! Main Admin Support Assistant hoon. Apna 11-digit number likh kar message bhejein—main aap ka paigham Admin Panel mein bhej dunga aur reply aane par aap ko notification milegi.
+        <div class="wa-window">
+          <div class="wa-header">
+            <span id="guestChatHeader">Admin Chat</span>
+            <span class="badge badge-ok" id="guestChatStatus">Saved Chat</span>
           </div>
+          <div class="wa-messages" id="guestChatMessages"></div>
         </div>
         <form id="guestChatForm" class="search-row">
-          <input type="text" id="guestChatInput" placeholder="Admin ke liye message likhein..." required />
-          <button type="submit" class="btn btn-primary" style="width:auto;">Send</button>
+          <input type="text" id="guestChatInput" placeholder="Admin ko message likhein..." required />
+          <button type="submit" class="btn btn-success">Send</button>
         </form>
       </div>
     </section>
@@ -572,8 +588,8 @@
     <section id="userPortal" class="hidden">
       <div class="grid-2">
         <div class="card search-section">
-          <h2>Number & CNIC Lookup (Live API)</h2>
-          <p class="muted"><strong>11-digit Mobile Number</strong> (e.g. <code>03021855489</code>) ya <strong>13-digit CNIC</strong> darj karein. CNIC darj karne par uske tamam registered numbers aur details show hongi.</p>
+          <h2>Number &amp; CNIC Lookup (Live API)</h2>
+          <p class="muted"><strong>11-digit Mobile Number</strong> ya <strong>13-digit CNIC</strong> darj karein. CNIC likhne par uske tamam registered numbers show honge.</p>
           <form id="lookupForm" class="search-row">
             <input type="text" id="lookupInput" class="digits-13" maxlength="13" inputmode="numeric" placeholder="11-digit Number ya 13-digit CNIC" required />
             <button type="submit" class="btn btn-primary" style="width:auto;" id="lookupBtn">Search</button>
@@ -584,7 +600,7 @@
             <div class="result-header">
               <div>
                 <h3 style="margin:0;" id="resultTitle">Live API Records</h3>
-                <small class="muted" id="liveFetchMeta" style="margin:0;">Number, Name, CNIC, Network & Address</small>
+                <small class="muted" id="liveFetchMeta" style="margin:0;">Number, Name, CNIC, Network &amp; Address</small>
               </div>
               <button type="button" class="btn btn-success no-print" id="downloadPdfBtn">Download PDF</button>
             </div>
@@ -593,14 +609,19 @@
         </div>
 
         <div>
-          <!-- LOGGED-IN USER ADMIN CHAT -->
+          <!-- LOGGED-IN USER WHATSAPP CHAT -->
           <div class="card support-card">
-            <h2>Contact Admin (Direct Support)</h2>
-            <p class="muted">Admin ko message bhejein—reply sirf aap ke account par aayega.</p>
-            <div class="chat-box" id="userChatBox"></div>
+            <h2>Admin WhatsApp Chat</h2>
+            <div class="wa-window">
+              <div class="wa-header">
+                <span>Admin Support</span>
+                <span class="badge badge-ok">Private Saved Chat</span>
+              </div>
+              <div class="wa-messages" id="userChatMessages"></div>
+            </div>
             <form id="userChatForm" class="search-row">
               <input type="text" id="userChatInput" placeholder="Message likhein..." required />
-              <button type="submit" class="btn btn-primary" style="width:auto;">Send</button>
+              <button type="submit" class="btn btn-success">Send</button>
             </form>
           </div>
 
@@ -619,25 +640,25 @@
 
     <!-- ADMIN PANEL -->
     <section id="adminPanel" class="hidden admin-card">
-      <!-- ADMIN INBOX & PRIVATE REPLIES -->
+      <!-- ADMIN WHATSAPP CHATS PER USER -->
       <div class="card">
-        <h2>User Messages & Private Replies</h2>
-        <p class="muted">Users ke messages yahan aate hain. Jis user ko aap reply karenge, woh reply <strong>sirf usi user</strong> ko jayega aur screen notification show hogi.</p>
+        <h2>User WhatsApp Chats (Individual Threads)</h2>
+        <p class="muted">Har user ki chat alag save hoti hai. Jis user ki chat mein aap reply bhejenge, woh sirf usi user ko jayega aur browser notification aayegi.</p>
         <div id="adminThreadsList" class="list"></div>
       </div>
 
-      <!-- USER ACCESS CONTROL -->
+      <!-- USER TIME ACCESS CONTROL -->
       <div class="card">
-        <h2>User Requests & Time Access Control</h2>
+        <h2>User Requests &amp; Time Access Control</h2>
         <p class="muted">Kisi bhi user ko minutes, hours, ya days ka login time dein.</p>
         <div id="adminUsersList" class="list"></div>
       </div>
 
-      <!-- SEARCHED RECORDS STORAGE -->
+      <!-- SEARCHED NUMBERS & CNIC STORAGE -->
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <h2>Searched Numbers & CNIC Storage</h2>
+            <h2>Searched Numbers &amp; CNIC Storage</h2>
             <p class="muted" style="margin:0;">Jo bhi number ya CNIC search hota hai uski detail yahan save hoti hai.</p>
           </div>
           <button type="button" class="btn btn-danger" id="clearAllAdminBtn">Remove All Records</button>
@@ -656,16 +677,16 @@
     };
 
     const KEYS = {
-      USERS: "np_v3_users",
-      SESSION: "np_v3_session",
-      ADMIN_RECORDS: "np_v3_admin_records",
-      THREADS: "np_v3_support_threads"
+      USERS: "np_v4_users",
+      SESSION: "np_v4_session",
+      ADMIN_RECORDS: "np_v4_admin_records",
+      THREADS: "np_v4_threads"
     };
 
     let expiryInterval = null;
-    let lastNotifiedMsgId = null;
+    let lastNotifiedId = localStorage.getItem("np_v4_last_notif_id") || "";
 
-    // Input filters: 11 digits for phones, up to 13 digits for Number/CNIC lookup
+    // Input filters: 11-digit phones, up to 13-digit lookup
     document.addEventListener("input", (e) => {
       if (e.target.classList.contains("digits-11")) {
         e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11);
@@ -686,91 +707,105 @@
       }
     });
 
-    // Browser Notification Permission & Trigger
-    const notifBtn = document.getElementById("enableNotifBtn");
-    function updateNotifButton() {
+    // Browser Notifications Setup & Auto-Prompt on Load
+    const notifPermBtn = document.getElementById("notifPermBtn");
+
+    function refreshNotifStatus() {
       if (!("Notification" in window)) {
-        notifBtn.textContent = "Notifications Unsupported";
-        notifBtn.disabled = true;
+        notifPermBtn.textContent = "Notifications Not Supported";
+        notifPermBtn.disabled = true;
         return;
       }
       if (Notification.permission === "granted") {
-        notifBtn.textContent = "Notifications Active";
-        notifBtn.classList.add("badge-ok");
+        notifPermBtn.textContent = "Notifications Allowed";
+        notifPermBtn.classList.remove("badge-warn");
+        notifPermBtn.classList.add("badge-ok");
       } else if (Notification.permission === "denied") {
-        notifBtn.textContent = "Notifications Blocked";
+        notifPermBtn.textContent = "Blocked in Browser Settings";
+        notifPermBtn.classList.add("badge-danger");
       } else {
-        notifBtn.textContent = "Enable Notifications";
+        notifPermBtn.textContent = "Allow Browser Notifications";
+        notifPermBtn.classList.add("badge-warn");
       }
     }
 
-    notifBtn.addEventListener("click", async () => {
+    async function requestNotificationPermission() {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch (_) {}
+      }
+      refreshNotifStatus();
+    }
+
+    notifPermBtn.addEventListener("click", async () => {
       if (!("Notification" in window)) return;
       await Notification.requestPermission();
-      updateNotifButton();
+      refreshNotifStatus();
+      if (Notification.permission === "granted") {
+        new Notification("Number & CNIC Portal", {
+          body: "Browser notifications enable ho gayi hain."
+        });
+      }
     });
 
-    function pushBrowserNotification(title, body) {
+    function showBrowserNotification(title, body, msgId = "") {
       if (!("Notification" in window)) return;
-      if (Notification.permission === "granted") {
-        new Notification(title, { body });
+      if (Notification.permission !== "granted") return;
+      if (msgId && msgId === lastNotifiedId) return;
+      if (msgId) {
+        lastNotifiedId = msgId;
+        localStorage.setItem("np_v4_last_notif_id", msgId);
       }
+      try {
+        new Notification(title, { body });
+      } catch (_) {}
     }
 
     // Storage helpers
     function getUsers() {
       return JSON.parse(localStorage.getItem(KEYS.USERS) || "[]");
     }
-
     function setUsers(users) {
       localStorage.setItem(KEYS.USERS, JSON.stringify(users));
     }
-
     function getSession() {
       return JSON.parse(localStorage.getItem(KEYS.SESSION) || "null");
     }
-
     function setSession(session) {
       if (session) localStorage.setItem(KEYS.SESSION, JSON.stringify(session));
       else localStorage.removeItem(KEYS.SESSION);
     }
-
     function getAdminRecords() {
       return JSON.parse(localStorage.getItem(KEYS.ADMIN_RECORDS) || "[]");
     }
-
     function setAdminRecords(records) {
       localStorage.setItem(KEYS.ADMIN_RECORDS, JSON.stringify(records));
     }
-
     function getThreads() {
-      // Structure: { [userPhone]: { userName, messages: [{ id, sender: 'user'|'bot'|'admin', text, time }] } }
       return JSON.parse(localStorage.getItem(KEYS.THREADS) || "{}");
     }
-
     function setThreads(threads) {
       localStorage.setItem(KEYS.THREADS, JSON.stringify(threads));
     }
-
     function historyKey(phone) {
-      return `np_v3_history_${phone}`;
+      return `np_v4_history_${phone}`;
     }
-
     function getUserHistory(phone) {
       return JSON.parse(localStorage.getItem(historyKey(phone)) || "[]");
     }
-
     function setUserHistory(phone, items) {
       localStorage.setItem(historyKey(phone), JSON.stringify(items));
     }
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, (m) => ({
-        "&": "&",
-        "<": "<",
-        ">": ">",
-        '"': """,
-        "'": "'"
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
       }[m]));
     }
 
@@ -784,7 +819,7 @@
       el.className = "msg";
     }
 
-    // Tabs: Login / Sign Up
+    // Login / Sign Up Tabs
     const tabBtns = document.querySelectorAll(".tab-btn");
     const loginForm = document.getElementById("loginForm");
     const signupForm = document.getElementById("signupForm");
@@ -827,14 +862,15 @@
         expiresAt: null,
         durationLabel: null
       });
-
       setUsers(users);
+
       document.getElementById("guestChatPhone").value = phone;
+      renderGuestChat(phone);
       signupForm.reset();
-      showMsg(msgEl, "Sign up request Admin Panel ko bhej di gayi hai. Side mein mojood Assistant se Admin ko message bhi bhej sakte hain.", "ok");
+      showMsg(msgEl, "Sign up request Admin Panel mein bhej di gayi hai. Side mein WhatsApp chat se Admin ko message bhi bhej sakte hain.", "ok");
     });
 
-    // Login
+    // Unified Login (Admin or User)
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const msgEl = document.getElementById("loginMsg");
@@ -847,6 +883,7 @@
         return showMsg(msgEl, "Sirf 11 digits ka number darj karein.");
       }
 
+      // Admin login check
       if (phone === ADMIN_AUTH.phone) {
         if (password !== ADMIN_AUTH.password) {
           return showMsg(msgEl, "Admin password ghalat hai.");
@@ -856,6 +893,7 @@
         return;
       }
 
+      // User login check
       const users = getUsers();
       const user = users.find((u) => u.phone === phone);
 
@@ -863,16 +901,15 @@
         return showMsg(msgEl, "Number ya password ghalat hai.");
       }
 
+      document.getElementById("guestChatPhone").value = phone;
+      renderGuestChat(phone);
+
       if (user.status !== "approved" || !user.expiresAt) {
-        document.getElementById("guestChatPhone").value = phone;
-        renderGuestChat(phone);
-        return showMsg(msgEl, "Aap ka account abhi pending hai. Side mein Admin Contact Assistant se Admin ko message bhejein.", "warn");
+        return showMsg(msgEl, "Account abhi pending hai. Admin WhatsApp chat mein message bhej kar approval lein.", "warn");
       }
 
       if (Date.now() > user.expiresAt) {
-        document.getElementById("guestChatPhone").value = phone;
-        renderGuestChat(phone);
-        return showMsg(msgEl, "Login Expired! Aap ka login time khatam ho chuka hai. Admin Contact Assistant se Admin ko message bhejein.", "error");
+        return showMsg(msgEl, "Login Expired! Aap ka login time khatam ho gaya hai. Admin WhatsApp chat mein message bhejein.", "error");
       }
 
       setSession({
@@ -891,92 +928,87 @@
       syncUI();
     });
 
-    // AI Support Assistant Logic (Routes message to Admin Panel & isolates replies per user phone)
-    function sendSupportMessage(phone, userName, text) {
+    // WhatsApp-style Chat Rendering & Sending (Saved per user phone)
+    function renderWaMessages(containerEl, phone, viewerRole) {
+      const threads = getThreads();
+      const thread = threads[phone];
+
+      if (!phone || phone.length !== 11) {
+        containerEl.innerHTML = `<div class="wa-msg incoming">Apna 11-digit number darj karein taake chat load ya shuru ho sake.<span class="wa-meta">System</span></div>`;
+        return;
+      }
+
+      if (!thread || !thread.messages.length) {
+        containerEl.innerHTML = `<div class="wa-msg incoming">WhatsApp chat shuru karein (${escapeHtml(phone)}). Aap ke messages yahan save rahenge.<span class="wa-meta">Admin Chat</span></div>`;
+        return;
+      }
+
+      containerEl.innerHTML = thread.messages.map((m) => {
+        const isOutgoing = viewerRole === "admin" ? m.sender === "admin" : m.sender === "user";
+        const senderTag = m.sender === "admin" ? "Admin" : m.sender === "bot" ? "Assistant" : (thread.userName || phone);
+        return `
+          <div class="wa-msg ${isOutgoing ? "outgoing" : "incoming"}">
+            <div>${escapeHtml(m.text)}</div>
+            <span class="wa-meta">${escapeHtml(senderTag)} • ${escapeHtml(m.time)}</span>
+          </div>
+        `;
+      }).join("");
+
+      containerEl.scrollTop = containerEl.scrollHeight;
+    }
+
+    function sendUserMessageToAdmin(phone, userName, text) {
       const threads = getThreads();
       if (!threads[phone]) {
-        threads[phone] = { userName: userName || `User (${phone})`, messages: [] };
+        threads[phone] = {
+          userName: userName || `User ${phone}`,
+          messages: []
+        };
       } else if (userName) {
         threads[phone].userName = userName;
       }
 
       const now = new Date().toLocaleTimeString();
-      const userMsgId = `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const msgId = `msg_u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
       threads[phone].messages.push({
-        id: userMsgId,
+        id: msgId,
         sender: "user",
         text,
         time: now
       });
 
-      // Instant AI Assistant acknowledgment
-      const users = getUsers();
-      const regUser = users.find((u) => u.phone === phone);
-      let autoReply = "Aap ka message Admin Panel mein bhej diya gaya hai. Jab Admin reply karenge to sirf aap ke is number par show hoga aur notification aayegi.";
-      if (!regUser) {
-        autoReply = "Note: Yeh number abhi Sign Up list mein nahi hai, lekin aap ka message Admin ko bhej diya gaya hai. Behtar hoga Sign Up bhi kar lein.";
-      } else if (regUser.status === "pending") {
-        autoReply = `Aap ka account (${regUser.name}) pending hai. Admin ko approval request aur message bhej diya gaya hai.`;
-      } else if (regUser.expiresAt && Date.now() > regUser.expiresAt) {
-        autoReply = "Aap ka login time expire ho chuka hai. Admin ko time renewal ka message bhej diya gaya hai.";
-      }
-
-      threads[phone].messages.push({
-        id: `b_${Date.now()}`,
-        sender: "bot",
-        text: autoReply,
-        time: now
-      });
-
       setThreads(threads);
-      pushBrowserNotification(`New Support Message (${phone})`, text);
-    }
-
-    function renderChatBubbles(boxEl, phone) {
-      const threads = getThreads();
-      const thread = threads[phone];
-      if (!thread || !thread.messages.length) {
-        boxEl.innerHTML = `<div class="bubble bot">Assalam-o-Alaikum! Apna message likh kar Admin se rabta karein.</div>`;
-        return;
-      }
-
-      boxEl.innerHTML = thread.messages.map((m) => {
-        const label = m.sender === "admin" ? "Admin Reply" : m.sender === "bot" ? "Support AI" : "You";
-        return `
-          <div class="bubble ${escapeHtml(m.sender)}">
-            ${escapeHtml(m.text)}
-            <small>${label} • ${escapeHtml(m.time)}</small>
-          </div>
-        `;
-      }).join("");
-      boxEl.scrollTop = boxEl.scrollHeight;
+      showBrowserNotification(`New Message from ${phone}`, text, msgId);
     }
 
     function renderGuestChat(phone) {
-      if (phone && phone.length === 11) {
-        renderChatBubbles(document.getElementById("guestChatBox"), phone);
-      }
+      const header = document.getElementById("guestChatHeader");
+      header.textContent = phone && phone.length === 11 ? `Chat with Admin (${phone})` : "Admin Chat";
+      renderWaMessages(document.getElementById("guestChatMessages"), phone, "user");
     }
 
     document.getElementById("guestChatPhone").addEventListener("input", (e) => {
-      if (e.target.value.length === 11) {
-        renderGuestChat(e.target.value);
-      }
+      renderGuestChat(e.target.value.trim());
     });
 
     document.getElementById("guestChatForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const phone = document.getElementById("guestChatPhone").value.trim();
-      const input = document.getElementById("guestChatInput");
-      const text = input.value.trim();
+      const phoneInput = document.getElementById("guestChatPhone");
+      const textInput = document.getElementById("guestChatInput");
+      const phone = phoneInput.value.trim();
+      const text = textInput.value.trim();
+
       if (phone.length !== 11) {
-        alert("Pehle apna 11-digit number darj karein.");
+        alert("Pehle 11-digit number darj karein.");
+        phoneInput.focus();
         return;
       }
       if (!text) return;
-      const found = getUsers().find((u) => u.phone === phone);
-      sendSupportMessage(phone, found?.name, text);
-      input.value = "";
+
+      const user = getUsers().find((u) => u.phone === phone);
+      sendUserMessageToAdmin(phone, user?.name, text);
+      textInput.value = "";
       renderGuestChat(phone);
     });
 
@@ -987,12 +1019,13 @@
       const input = document.getElementById("userChatInput");
       const text = input.value.trim();
       if (!text) return;
-      sendSupportMessage(session.phone, session.name, text);
+
+      sendUserMessageToAdmin(session.phone, session.name, text);
       input.value = "";
-      renderChatBubbles(document.getElementById("userChatBox"), session.phone);
+      renderWaMessages(document.getElementById("userChatMessages"), session.phone, "user");
     });
 
-    // Cross-tab / real-time storage listener for instant replies & browser notifications
+    // Cross-tab sync & browser notifications when Admin replies or user sends message
     window.addEventListener("storage", (e) => {
       if (e.key === KEYS.THREADS) {
         const session = getSession();
@@ -1005,12 +1038,11 @@
           if (activePhone && threads[activePhone]) {
             const msgs = threads[activePhone].messages;
             const last = msgs[msgs.length - 1];
-            if (last && last.sender === "admin" && last.id !== lastNotifiedMsgId) {
-              lastNotifiedMsgId = last.id;
-              pushBrowserNotification("Admin Reply Received", last.text);
+            if (last && last.sender === "admin") {
+              showBrowserNotification("Admin Reply", last.text, last.id);
             }
             if (session?.role === "user") {
-              renderChatBubbles(document.getElementById("userChatBox"), activePhone);
+              renderWaMessages(document.getElementById("userChatMessages"), activePhone, "user");
             } else {
               renderGuestChat(activePhone);
             }
@@ -1063,7 +1095,7 @@
           syncUI();
           document.getElementById("guestChatPhone").value = expiredPhone;
           renderGuestChat(expiredPhone);
-          showMsg(document.getElementById("loginMsg"), "Login Expired! Aap ka login time khatam ho gaya hai. Admin Contact Assistant se Admin ko message bhejein.", "error");
+          showMsg(document.getElementById("loginMsg"), "Login Expired! Aap ka login time khatam ho gaya hai. Admin WhatsApp chat mein message bhejein.", "error");
           return;
         }
 
@@ -1090,6 +1122,7 @@
         adminPanel.classList.add("hidden");
         logoutBtn.classList.add("hidden");
         badge.textContent = "Guest";
+        renderGuestChat(document.getElementById("guestChatPhone").value.trim());
         return;
       }
 
@@ -1109,7 +1142,7 @@
         adminPanel.classList.add("hidden");
         userPortal.classList.remove("hidden");
         startExpiryWatcher(session);
-        renderChatBubbles(document.getElementById("userChatBox"), session.phone);
+        renderWaMessages(document.getElementById("userChatMessages"), session.phone, "user");
         renderUserHistory(session.phone);
       }
     }
@@ -1166,10 +1199,8 @@
       const metaEl = document.getElementById("liveFetchMeta");
 
       const isCnic = query.length === 13;
-      titleEl.textContent = isCnic
-        ? `CNIC Records (${records.length} Found)`
-        : `Mobile Number Record`;
-      metaEl.textContent = `Live API response at ${fetchedTime} • Developer/Channel info removed`;
+      titleEl.textContent = isCnic ? `CNIC Numbers (${records.length} Found)` : `Mobile Number Record`;
+      metaEl.textContent = `Live API response at ${fetchedTime}`;
 
       listContainer.innerHTML = records.map((rec, idx) => `
         <div class="record-block">
@@ -1228,7 +1259,7 @@
       }
     }
 
-    // Lookup Form (11-digit Number OR 13-digit CNIC)
+    // Lookup Form
     document.getElementById("lookupForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const session = getSession();
@@ -1266,13 +1297,11 @@
 
         const fullStamp = new Date().toLocaleString();
 
-        // Save in user history
         const hist = getUserHistory(session.phone);
         records.forEach((r) => hist.unshift({ ...r, queryUsed: query, searchedAt: fullStamp }));
         setUserHistory(session.phone, hist.slice(0, 30));
         renderUserHistory(session.phone);
 
-        // Save in Admin storage
         const adminRecs = getAdminRecords();
         records.forEach((r) => {
           adminRecs.unshift({
@@ -1325,26 +1354,28 @@
       renderUserHistory(session.phone);
     });
 
-    // Admin: Private User Support Threads & Targeted Replies
+    // Admin: Individual WhatsApp Chat Threads & Targeted Reply
     function renderAdminThreads() {
       const el = document.getElementById("adminThreadsList");
       const threads = getThreads();
       const phones = Object.keys(threads);
 
       if (!phones.length) {
-        el.innerHTML = `<div class="muted" style="margin:0;">Abhi kisi user ka message nahi aaya.</div>`;
+        el.innerHTML = `<div class="muted" style="margin:0;">Abhi kisi user ki WhatsApp chat shuru nahi hui.</div>`;
         return;
       }
 
       el.innerHTML = phones.map((phone) => {
         const thread = threads[phone];
-        const msgsHtml = thread.messages.map((m) => `
-          <div style="margin-bottom:6px; font-size:12.5px;">
-            <strong>${m.sender === "admin" ? "You (Admin)" : m.sender === "bot" ? "Support AI" : escapeHtml(thread.userName)}:</strong>
-            <span>${escapeHtml(m.text)}</span>
-            <small class="muted">(${escapeHtml(m.time)})</small>
-          </div>
-        `).join("");
+        const msgsHtml = thread.messages.map((m) => {
+          const isAdmin = m.sender === "admin";
+          return `
+            <div class="wa-msg ${isAdmin ? "outgoing" : "incoming"}">
+              <div>${escapeHtml(m.text)}</div>
+              <span class="wa-meta">${isAdmin ? "Admin (You)" : escapeHtml(thread.userName)} • ${escapeHtml(m.time)}</span>
+            </div>
+          `;
+        }).join("");
 
         return `
           <div class="list-item" style="flex-direction:column; align-items:stretch;">
@@ -1352,19 +1383,20 @@
               <strong>${escapeHtml(thread.userName)} — <code>${escapeHtml(phone)}</code></strong>
               <button type="button" class="btn btn-danger" onclick="deleteThread('${escapeHtml(phone)}')">Delete Chat</button>
             </div>
-            <div style="background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px; max-height:160px; overflow-y:auto;">
-              ${msgsHtml}
+            <div class="wa-window" style="margin:6px 0;">
+              <div class="wa-messages" style="height:170px;">${msgsHtml}</div>
             </div>
-            <div class="search-row">
-              <input type="text" id="replyInput_${escapeHtml(phone)}" placeholder="Sirf ${escapeHtml(phone)} ko private reply likhein..." />
-              <button type="button" class="btn btn-success" onclick="sendAdminReply('${escapeHtml(phone)}')">Send Reply</button>
-            </div>
+            <form class="search-row" onsubmit="handleAdminReplySubmit(event, '${escapeHtml(phone)}')">
+              <input type="text" id="replyInput_${escapeHtml(phone)}" placeholder="Sirf ${escapeHtml(phone)} ki chat mein reply likhein..." required />
+              <button type="submit" class="btn btn-success">Send Reply</button>
+            </form>
           </div>
         `;
       }).join("");
     }
 
-    window.sendAdminReply = function (phone) {
+    window.handleAdminReplySubmit = function (event, phone) {
+      event.preventDefault();
       const input = document.getElementById(`replyInput_${phone}`);
       const text = input?.value.trim();
       if (!text) return;
@@ -1372,8 +1404,9 @@
       const threads = getThreads();
       if (!threads[phone]) return;
 
+      const msgId = `msg_a_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       threads[phone].messages.push({
-        id: `adm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: msgId,
         sender: "admin",
         text,
         time: new Date().toLocaleTimeString()
@@ -1382,7 +1415,7 @@
       setThreads(threads);
       input.value = "";
       renderAdminThreads();
-      pushBrowserNotification(`Reply Sent to ${phone}`, text);
+      showBrowserNotification(`Reply Sent to ${phone}`, text, msgId);
     };
 
     window.deleteThread = function (phone) {
@@ -1392,7 +1425,7 @@
       renderAdminThreads();
     };
 
-    // Admin: Users & Custom Duration Grant
+    // Admin: Users & Time Duration Grant
     function renderAdminUsers() {
       const el = document.getElementById("adminUsersList");
       const users = getUsers();
@@ -1514,7 +1547,9 @@
       renderAdminRecords();
     });
 
-    updateNotifButton();
+    // Init
+    refreshNotifStatus();
+    requestNotificationPermission();
     syncUI();
   </script>
 </body>
