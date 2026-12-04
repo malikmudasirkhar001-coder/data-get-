@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Number &amp; CNIC Portal — GitHub Pages Cloud Sync</title>
+  <title>Telecom Prefix &amp; Admin Portal — Cloud Sync</title>
   <style>
     :root {
       --bg: #070b14;
@@ -102,7 +102,6 @@
     .result-card { margin-top: 18px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .result-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .record-block { background: rgba(7, 11, 20, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .record-block:last-child { margin-bottom: 0; }
     .record-tag { font-size: 11px; font-weight: 700; color: var(--accent-2); margin-bottom: 8px; text-transform: uppercase; }
     .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 560px) { .info-grid { grid-template-columns: 1fr; } }
@@ -121,6 +120,7 @@
     .grant-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .grant-controls input[type="number"] { width: 82px; padding: 7px 9px; font-size: 13px; }
     .grant-controls select { width: 105px; padding: 7px 9px; font-size: 13px; }
+    .admin-search-bar { margin-bottom: 14px; }
     .hidden { display: none !important; }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
@@ -134,10 +134,10 @@
     <div class="topbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>Number &amp; CNIC Portal</span>
+        <span>Telecom Prefix &amp; Admin Portal</span>
       </div>
       <div class="nav-actions">
-        <span class="badge badge-warn" id="syncBadge">Storage: Local Only</span>
+        <span class="badge badge-warn" id="syncBadge">Connecting Cloud...</span>
         <button type="button" class="btn btn-outline" id="notifPermBtn">Allow Browser Notifications</button>
         <span class="badge" id="sessionBadge">Guest</span>
         <span class="badge badge-warn hidden" id="timerBadge"></span>
@@ -195,7 +195,7 @@
 
       <div class="card">
         <h2>Admin WhatsApp Chat</h2>
-        <p class="muted">Apna 11-digit number likhein—yahan se WhatsApp-style chat shuru hogi aur save rahegi.</p>
+        <p class="muted">Apna 11-digit number likhein—yahan se chat shuru hogi aur save rahegi.</p>
         <div class="field">
           <label for="guestChatPhone">Aap ka 11-Digit Number</label>
           <input type="text" id="guestChatPhone" class="digits-11" maxlength="11" inputmode="numeric" placeholder="03XXXXXXXXX" />
@@ -203,7 +203,7 @@
         <div class="wa-window">
           <div class="wa-header">
             <span id="guestChatHeader">Admin Chat</span>
-            <span class="badge badge-ok">Saved Thread</span>
+            <span class="badge badge-ok">Cloud Saved</span>
           </div>
           <div class="wa-messages" id="guestChatMessages"></div>
         </div>
@@ -217,19 +217,19 @@
     <section id="userPortal" class="hidden">
       <div class="grid-2">
         <div class="card search-section">
-          <h2>Number &amp; CNIC Lookup (Live API)</h2>
-          <p class="muted">11-digit Mobile Number ya 13-digit CNIC darj karein.</p>
+          <h2>Telecom Prefix Analyzer</h2>
+          <p class="muted">11-digit Mobile Number darj karein (Operator aur Prefix details check karne ke liye).</p>
           <form id="lookupForm" class="search-row">
-            <input type="text" id="lookupInput" class="digits-13" maxlength="13" inputmode="numeric" placeholder="11-digit Number ya 13-digit CNIC" required />
-            <button type="submit" class="btn btn-primary" style="width:auto;" id="lookupBtn">Search</button>
+            <input type="text" id="lookupInput" class="digits-11" maxlength="11" inputmode="numeric" placeholder="03XXXXXXXXX (11-digit Number)" required />
+            <button type="submit" class="btn btn-primary" style="width:auto;" id="lookupBtn">Analyze</button>
           </form>
           <div id="lookupMsg" class="msg"></div>
 
           <div id="resultContainer" class="result-card hidden">
             <div class="result-header">
               <div>
-                <h3 style="margin:0;" id="resultTitle">Live API Records</h3>
-                <small class="muted" id="liveFetchMeta" style="margin:0;">Number, Name, CNIC, Network &amp; Address</small>
+                <h3 style="margin:0;" id="resultTitle">Prefix Analysis Result</h3>
+                <small class="muted" id="liveFetchMeta" style="margin:0;">Local Operator &amp; Format Check</small>
               </div>
               <button type="button" class="btn btn-success no-print" id="downloadPdfBtn">Download PDF</button>
             </div>
@@ -243,7 +243,7 @@
             <div class="wa-window">
               <div class="wa-header">
                 <span>Admin Support</span>
-                <span class="badge badge-ok">Private Saved Chat</span>
+                <span class="badge badge-ok">Private Cloud Chat</span>
               </div>
               <div class="wa-messages" id="userChatMessages"></div>
             </div>
@@ -266,8 +266,16 @@
 
     <section id="adminPanel" class="hidden admin-card">
       <div class="card">
-        <h2>User WhatsApp Chats</h2>
-        <p class="muted">Har user ki chat alag save hoti hai. Jis user ki chat mein reply bhejenge, sirf usi ko jayega.</p>
+        <h2>Admin Panel Global Search</h2>
+        <p class="muted">Users, chats, ya searched records mein naam ya number search karein.</p>
+        <div class="admin-search-bar">
+          <input type="text" id="adminGlobalSearch" placeholder="Search by Name, Phone Number, Operator, or Message..." />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>User WhatsApp Chats &amp; Direct Notifications</h2>
+        <p class="muted">Har user ki chat alag save hoti hai. Reply bhejne par user ke phone/browser mein real-time notification jayegi.</p>
         <div id="adminThreadsList" class="list"></div>
       </div>
 
@@ -279,8 +287,8 @@
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <h2>Searched Numbers &amp; CNIC Storage</h2>
-            <p class="muted" style="margin:0;">Save shuda searched records.</p>
+            <h2>Searched Numbers Storage</h2>
+            <p class="muted" style="margin:0;">Cloud mein save shuda searched records.</p>
           </div>
           <button type="button" class="btn btn-danger" id="clearAllAdminBtn">Remove All Records</button>
         </div>
@@ -290,26 +298,26 @@
   </div>
 
   <script>
-    const API_URL = "https://wasifali.biz.id/public_apis/sim-info-api.php";
-    const ADMIN_AUTH = { phone: "03293362788", password: "mudassarA11" };
-
-    // Optional shared cloud JSON URL (e.g. Firebase Realtime DB ".json" URL or JSONBin v3 bin URL)
-    const CLOUD_SYNC_URL = "";
+    const ADMIN_AUTH = { phone: "03293362788", password: "Mudasir11@" };
+    const FIREBASE_DB_URL = "https://decision-b42a6-default-rtdb.firebaseio.com/portal.json";
     const CLOUD_HEADERS = { "Content-Type": "application/json" };
 
     const LOCAL_KEYS = {
-      STATE: "np_gh_state_v1",
-      SESSION: "np_gh_session_v1",
-      LAST_NOTIF: "np_gh_last_notif_v1"
+      STATE: "np_gh_state_v3",
+      SESSION: "np_gh_session_v3",
+      LAST_NOTIF: "np_gh_last_notif_v3"
     };
 
     let state = { users: [], threads: {}, adminRecords: [] };
     let expiryInterval = null;
+    let pollInterval = null;
+    let swRegistration = null;
     let lastNotifiedId = localStorage.getItem(LOCAL_KEYS.LAST_NOTIF) || "";
 
     document.addEventListener("input", (e) => {
-      if (e.target.classList.contains("digits-11")) e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11);
-      if (e.target.classList.contains("digits-13")) e.target.value = e.target.value.replace(/\D/g, "").slice(0, 13);
+      if (e.target.classList.contains("digits-11")) {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11);
+      }
     });
 
     document.addEventListener("click", (e) => {
@@ -322,6 +330,18 @@
       }
     });
 
+    function syncServiceWorkerWatch() {
+      if (!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+      const session = getSession();
+      const guestPhone = document.getElementById("guestChatPhone")?.value.trim();
+      navigator.serviceWorker.controller.postMessage({
+        type: "SET_WATCH",
+        isAdmin: session?.role === "admin",
+        phone: session?.phone || (guestPhone && guestPhone.length === 11 ? guestPhone : "")
+      });
+    }
+
+    // Browser Notification Setup
     const notifPermBtn = document.getElementById("notifPermBtn");
     function refreshNotifStatus() {
       if (!("Notification" in window)) {
@@ -341,8 +361,11 @@
 
     notifPermBtn.addEventListener("click", async () => {
       if (!("Notification" in window)) return;
-      await Notification.requestPermission();
+      const perm = await Notification.requestPermission();
       refreshNotifStatus();
+      if (perm === "granted") {
+        showBrowserNotification("Notifications Enabled", "Ab aap ko messages aur updates ki real-time notification milegi.");
+      }
     });
 
     function showBrowserNotification(title, body, msgId = "") {
@@ -352,13 +375,47 @@
         lastNotifiedId = msgId;
         localStorage.setItem(LOCAL_KEYS.LAST_NOTIF, msgId);
       }
-      try { new Notification(title, { body }); } catch (_) {}
+      if (swRegistration && swRegistration.showNotification) {
+        swRegistration.showNotification(title, { body, tag: msgId || "portal-alert", renotify: true });
+      } else {
+        try {
+          const n = new Notification(title, { body, tag: msgId || "portal-alert", renotify: true });
+          n.onclick = () => { window.focus(); n.close(); };
+        } catch (_) {}
+      }
+    }
+
+    function checkForNewIncomingMessages(prevThreads, nextThreads) {
+      const session = getSession();
+      const guestPhone = document.getElementById("guestChatPhone")?.value.trim();
+
+      if (session && session.role === "admin") {
+        for (const [phone, thread] of Object.entries(nextThreads || {})) {
+          const msgs = thread.messages || [];
+          const lastMsg = msgs[msgs.length - 1];
+          const prevMsgs = prevThreads?.[phone]?.messages || [];
+          if (lastMsg && lastMsg.sender === "user" && msgs.length > prevMsgs.length) {
+            showBrowserNotification(`Message from ${thread.userName || phone}`, lastMsg.text, lastMsg.id);
+          }
+        }
+      } else {
+        const activePhone = session?.phone || (guestPhone && guestPhone.length === 11 ? guestPhone : "");
+        if (activePhone && nextThreads?.[activePhone]) {
+          const msgs = nextThreads[activePhone].messages || [];
+          const lastMsg = msgs[msgs.length - 1];
+          const prevMsgs = prevThreads?.[activePhone]?.messages || [];
+          if (lastMsg && lastMsg.sender === "admin" && msgs.length > prevMsgs.length) {
+            showBrowserNotification("Admin Notification", lastMsg.text, lastMsg.id);
+          }
+        }
+      }
     }
 
     function getSession() { return JSON.parse(sessionStorage.getItem(LOCAL_KEYS.SESSION) || "null"); }
     function setSession(s) {
       if (s) sessionStorage.setItem(LOCAL_KEYS.SESSION, JSON.stringify(s));
       else sessionStorage.removeItem(LOCAL_KEYS.SESSION);
+      syncServiceWorkerWatch();
     }
 
     function escapeHtml(str) {
@@ -386,37 +443,40 @@
       };
     }
 
-    async function loadAppState() {
+    async function loadAppState(detectNotifs = false) {
       const syncBadge = document.getElementById("syncBadge");
-      if (CLOUD_SYNC_URL) {
-        try {
-          const res = await fetch(`${CLOUD_SYNC_URL}${CLOUD_SYNC_URL.includes("?") ? "&" : "?"}_t=${Date.now()}`, {
-            method: "GET",
-            headers: CLOUD_HEADERS,
-            cache: "no-store"
-          });
-          if (res.ok) {
-            const json = await res.json();
-            state = normalizeStatePayload(json);
-            localStorage.setItem(LOCAL_KEYS.STATE, JSON.stringify(state));
-            syncBadge.textContent = "Storage: Cloud Synced";
-            syncBadge.classList.remove("badge-warn");
-            syncBadge.classList.add("badge-ok");
-            return;
-          }
-        } catch (_) {}
-      }
+      const prevThreads = JSON.parse(JSON.stringify(state.threads || {}));
+
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}?_t=${Date.now()}`, {
+          method: "GET",
+          headers: CLOUD_HEADERS,
+          cache: "no-store"
+        });
+        if (res.ok) {
+          const json = await res.json();
+          state = normalizeStatePayload(json);
+          localStorage.setItem(LOCAL_KEYS.STATE, JSON.stringify(state));
+          syncBadge.textContent = "Storage: Firebase Cloud Synced";
+          syncBadge.classList.remove("badge-warn", "badge-danger");
+          syncBadge.classList.add("badge-ok");
+          if (detectNotifs) checkForNewIncomingMessages(prevThreads, state.threads);
+          return;
+        }
+      } catch (_) {}
 
       const localRaw = JSON.parse(localStorage.getItem(LOCAL_KEYS.STATE) || "null");
       state = normalizeStatePayload(localRaw);
-      syncBadge.textContent = CLOUD_SYNC_URL ? "Storage: Local Fallback" : "Storage: Local Only";
+      syncBadge.textContent = "Storage: Check Firebase Rules";
+      syncBadge.classList.remove("badge-ok");
+      syncBadge.classList.add("badge-warn");
+      if (detectNotifs) checkForNewIncomingMessages(prevThreads, state.threads);
     }
 
     async function saveAppState() {
       localStorage.setItem(LOCAL_KEYS.STATE, JSON.stringify(state));
-      if (!CLOUD_SYNC_URL) return;
       try {
-        await fetch(CLOUD_SYNC_URL, {
+        await fetch(FIREBASE_DB_URL, {
           method: "PUT",
           headers: CLOUD_HEADERS,
           body: JSON.stringify(state)
@@ -424,6 +484,7 @@
       } catch (_) {}
     }
 
+    // Auth Tabs
     const tabBtns = document.querySelectorAll(".tab-btn");
     const loginForm = document.getElementById("loginForm");
     const signupForm = document.getElementById("signupForm");
@@ -459,6 +520,7 @@
       state.users.push({ name, phone, password, status: "pending", expiresAt: null, durationLabel: null });
       await saveAppState();
       document.getElementById("guestChatPhone").value = phone;
+      syncServiceWorkerWatch();
       renderGuestChat(phone);
       signupForm.reset();
       showMsg(msgEl, "Request Admin Panel mein save ho gayi hai.", "ok");
@@ -486,6 +548,7 @@
       if (!user || user.password !== password) return showMsg(msgEl, "Number ya password ghalat hai.");
 
       document.getElementById("guestChatPhone").value = phone;
+      syncServiceWorkerWatch();
       renderGuestChat(phone);
 
       if (user.status !== "approved" || !user.expiresAt) {
@@ -505,6 +568,7 @@
       syncUI();
     });
 
+    // Chat Rendering & Messaging
     function renderWaMessages(containerEl, phone, viewerRole) {
       const thread = state.threads[phone];
       if (!phone || phone.length !== 11) {
@@ -512,7 +576,7 @@
         return;
       }
       if (!thread || !Array.isArray(thread.messages) || !thread.messages.length) {
-        containerEl.innerHTML = `<div class="wa-msg incoming">WhatsApp chat shuru karein (${escapeHtml(phone)}).<span class="wa-meta">Admin Chat</span></div>`;
+        containerEl.innerHTML = `<div class="wa-msg incoming">Chat shuru karein (${escapeHtml(phone)}).<span class="wa-meta">Admin Chat</span></div>`;
         return;
       }
       containerEl.innerHTML = thread.messages.map((m) => {
@@ -529,7 +593,6 @@
       const msgId = `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
       state.threads[phone].messages.push({ id: msgId, sender: "user", text, time: new Date().toLocaleTimeString() });
       await saveAppState();
-      showBrowserNotification(`New Message from ${phone}`, text, msgId);
     }
 
     function renderGuestChat(phone) {
@@ -537,7 +600,11 @@
       renderWaMessages(document.getElementById("guestChatMessages"), phone, "user");
     }
 
-    document.getElementById("guestChatPhone").addEventListener("input", (e) => renderGuestChat(e.target.value.trim()));
+    document.getElementById("guestChatPhone").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      syncServiceWorkerWatch();
+      renderGuestChat(val);
+    });
 
     document.getElementById("guestChatForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -642,73 +709,48 @@
         renderWaMessages(document.getElementById("userChatMessages"), session.phone, "user");
         renderUserHistory(session.phone);
       }
+      syncServiceWorkerWatch();
     }
 
-    function extractRecordsListFromApi(rawData, searchedQuery) {
-      let items = [];
-      if (Array.isArray(rawData)) items = rawData;
-      else if (rawData && typeof rawData === "object") {
-        if (Array.isArray(rawData.data)) items = rawData.data;
-        else if (Array.isArray(rawData.results)) items = rawData.results;
-        else if (Array.isArray(rawData.records)) items = rawData.records;
-        else if (rawData.data && typeof rawData.data === "object") items = [rawData.data];
-        else items = [rawData];
-      }
-      if (!items.length) items = [{}];
+    function analyzePakTelecomPrefix(phone) {
+      const prefix = phone.slice(0, 4);
+      let network = "Unknown / Other Network";
+      if (/^030[0-9]$/.test(prefix)) network = "Jazz (Mobilink)";
+      else if (/^032[0-9]$/.test(prefix)) network = "Jazz (Warid)";
+      else if (/^031[0-9]$/.test(prefix)) network = "Zong (CMPak)";
+      else if (/^033[0-9]$/.test(prefix)) network = "Ufone (PTML)";
+      else if (/^034[0-9]$/.test(prefix)) network = "Telenor Pakistan";
+      else if (/^0355$/.test(prefix)) network = "SCO (SCOM)";
 
-      return items.map((item) => {
-        const flat = [];
-        const walk = (n) => {
-          if (!n || typeof n !== "object") return;
-          for (const [k, v] of Object.entries(n)) {
-            if (v !== null && typeof v === "object") walk(v);
-            else flat.push([k.toLowerCase().replace(/[^a-z0-9]/g, ""), String(v ?? "").trim()]);
-          }
-        };
-        walk(item);
-        const pick = (pats) => {
-          for (const [k, v] of flat) {
-            if (v && pats.some((p) => k === p || k.includes(p))) return v;
-          }
-          return null;
-        };
-        return {
-          number: pick(["number", "mobile", "phone", "msisdn"]) || (searchedQuery.length === 11 ? searchedQuery : "Not Found in API"),
-          name: pick(["name", "holder", "owner", "fullname", "subscriber"]) || "Not Found in API",
-          cnic: pick(["cnic", "nic", "idcard", "identity"]) || (searchedQuery.length === 13 ? searchedQuery : "Not Found in API"),
-          network: pick(["network", "operator", "sim", "carrier", "provider"]) || "Not Found in API",
-          address: pick(["address", "location", "city", "area", "region"]) || "Not Found in API"
-        };
-      });
+      const isValidFormat = /^03\d{9}$/.test(phone);
+      return [{
+        number: phone,
+        prefix: prefix,
+        network: network,
+        formatStatus: isValidFormat ? "Valid 11-Digit Mobile Format" : "Invalid Mobile Format",
+        intlFormat: `+92 ${phone.slice(1, 4)} ${phone.slice(4)}`
+      }];
     }
 
-    function renderFilteredRecords(records, fetchedTime, query) {
+    function renderFilteredRecords(records, fetchedTime) {
       const container = document.getElementById("resultContainer");
       const listContainer = document.getElementById("filteredRecordsContainer");
-      document.getElementById("resultTitle").textContent = query.length === 13 ? `CNIC Numbers (${records.length} Found)` : "Mobile Number Record";
-      document.getElementById("liveFetchMeta").textContent = `Live API response at ${fetchedTime}`;
+      document.getElementById("resultTitle").textContent = "Prefix & Operator Analysis";
+      document.getElementById("liveFetchMeta").textContent = `Checked locally at ${fetchedTime}`;
 
       listContainer.innerHTML = records.map((rec, idx) => `
         <div class="record-block">
-          <div class="record-tag">Record #${idx + 1}</div>
+          <div class="record-tag">Analysis #${idx + 1}</div>
           <div class="info-grid">
             <div class="info-tile"><div class="info-label">Number</div><div class="info-value">${escapeHtml(rec.number)}</div></div>
-            <div class="info-tile"><div class="info-label">Name</div><div class="info-value">${escapeHtml(rec.name)}</div></div>
-            <div class="info-tile"><div class="info-label">CNIC</div><div class="info-value">${escapeHtml(rec.cnic)}</div></div>
-            <div class="info-tile"><div class="info-label">Network</div><div class="info-value">${escapeHtml(rec.network)}</div></div>
-            <div class="info-tile" style="grid-column:1/-1;"><div class="info-label">Address</div><div class="info-value">${escapeHtml(rec.address)}</div></div>
+            <div class="info-tile"><div class="info-label">Prefix Code</div><div class="info-value">${escapeHtml(rec.prefix)}</div></div>
+            <div class="info-tile"><div class="info-label">Original Operator</div><div class="info-value">${escapeHtml(rec.network)}</div></div>
+            <div class="info-tile"><div class="info-label">International Format</div><div class="info-value">${escapeHtml(rec.intlFormat)}</div></div>
+            <div class="info-tile" style="grid-column:1/-1;"><div class="info-label">Validation Status</div><div class="info-value">${escapeHtml(rec.formatStatus)}</div></div>
           </div>
         </div>
       `).join("");
       container.classList.remove("hidden");
-    }
-
-    async function fetchLiveFromApi(query) {
-      const url = `${API_URL}?search=${encodeURIComponent(query)}&_t=${Date.now()}`;
-      const res = await fetch(url, { method: "GET", cache: "no-store" });
-      if (!res.ok) throw new Error(`API HTTP Error ${res.status}`);
-      const rawText = await res.text();
-      return JSON.parse(rawText);
     }
 
     document.getElementById("lookupForm").addEventListener("submit", async (e) => {
@@ -726,40 +768,27 @@
       }
 
       const msgEl = document.getElementById("lookupMsg");
-      const btn = document.getElementById("lookupBtn");
       const query = document.getElementById("lookupInput").value.trim();
       clearMsg(msgEl);
 
-      if (query.length !== 11 && query.length !== 13) return showMsg(msgEl, "11-digit Number ya 13-digit CNIC darj karein.");
+      if (query.length !== 11) return showMsg(msgEl, "11-digit Mobile Number darj karein.");
 
-      btn.disabled = true;
-      btn.textContent = "Fetching...";
-      document.getElementById("resultContainer").classList.add("hidden");
+      const records = analyzePakTelecomPrefix(query);
+      renderFilteredRecords(records, new Date().toLocaleTimeString());
+      showMsg(msgEl, "Prefix analysis complete aur cloud history mein save ho gayi.", "ok");
 
-      try {
-        const apiJson = await fetchLiveFromApi(query);
-        const records = extractRecordsListFromApi(apiJson, query);
-        renderFilteredRecords(records, new Date().toLocaleTimeString(), query);
-        showMsg(msgEl, `${records.length} record(s) API se load aur save ho gaye.`, "ok");
-
-        const stamp = new Date().toLocaleString();
-        records.forEach((r) => {
-          state.adminRecords.unshift({
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            searchedBy: `${session.name} (${session.phone})`,
-            queryUsed: query,
-            searchedAt: stamp,
-            ...r
-          });
+      const stamp = new Date().toLocaleString();
+      records.forEach((r) => {
+        state.adminRecords.unshift({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          searchedBy: `${session.name} (${session.phone})`,
+          queryUsed: query,
+          searchedAt: stamp,
+          ...r
         });
-        await saveAppState();
-        renderUserHistory(session.phone);
-      } catch (err) {
-        showMsg(msgEl, `API Error: ${err.message}`, "error");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Search";
-      }
+      });
+      await saveAppState();
+      renderUserHistory(session.phone);
     });
 
     document.getElementById("downloadPdfBtn").addEventListener("click", () => window.print());
@@ -770,7 +799,7 @@
       if (!items.length) { el.innerHTML = `<div class="muted" style="margin:0;">Koi history nahi hai.</div>`; return; }
       el.innerHTML = items.map((item) => `
         <div class="list-item">
-          <div><strong>${escapeHtml(item.number)}</strong> — ${escapeHtml(item.name)}<br/><small class="muted">CNIC: ${escapeHtml(item.cnic)} • ${escapeHtml(item.network)}</small></div>
+          <div><strong>${escapeHtml(item.number)}</strong> — ${escapeHtml(item.network)}<br/><small class="muted">Prefix: ${escapeHtml(item.prefix)} • ${escapeHtml(item.intlFormat)}</small></div>
           <small class="muted">${escapeHtml(item.searchedAt)}</small>
         </div>
       `).join("");
@@ -785,10 +814,32 @@
       renderUserHistory(session.phone);
     });
 
+    function getAdminFilterQuery() {
+      return (document.getElementById("adminGlobalSearch")?.value || "").trim().toLowerCase();
+    }
+
+    document.getElementById("adminGlobalSearch").addEventListener("input", () => {
+      renderAdminThreads();
+      renderAdminUsers();
+      renderAdminRecords();
+    });
+
     function renderAdminThreads() {
       const el = document.getElementById("adminThreadsList");
-      const phones = Object.keys(state.threads || {});
-      if (!phones.length) { el.innerHTML = `<div class="muted" style="margin:0;">Abhi kisi user ki chat nahi hai.</div>`; return; }
+      const filter = getAdminFilterQuery();
+      let phones = Object.keys(state.threads || {});
+
+      if (filter) {
+        phones = phones.filter((phone) => {
+          const t = state.threads[phone];
+          const inName = (t.userName || "").toLowerCase().includes(filter);
+          const inPhone = phone.includes(filter);
+          const inMsgs = (t.messages || []).some((m) => (m.text || "").toLowerCase().includes(filter));
+          return inName || inPhone || inMsgs;
+        });
+      }
+
+      if (!phones.length) { el.innerHTML = `<div class="muted" style="margin:0;">Koi matching chat nahi mili.</div>`; return; }
 
       el.innerHTML = phones.map((phone) => {
         const thread = state.threads[phone];
@@ -807,8 +858,8 @@
             </div>
             <div class="wa-window" style="margin:6px 0;"><div class="wa-messages" style="height:160px;">${msgsHtml}</div></div>
             <form class="search-row" onsubmit="handleAdminReplySubmit(event, '${escapeHtml(phone)}')">
-              <input type="text" id="replyInput_${escapeHtml(phone)}" placeholder="Sirf ${escapeHtml(phone)} ko reply likhein..." required />
-              <button type="submit" class="btn btn-success">Send Reply</button>
+              <input type="text" id="replyInput_${escapeHtml(phone)}" placeholder="Sirf ${escapeHtml(phone)} ko reply / notification likhein..." required />
+              <button type="submit" class="btn btn-success">Send Reply &amp; Notify</button>
             </form>
           </div>
         `;
@@ -827,7 +878,6 @@
       await saveAppState();
       input.value = "";
       renderAdminThreads();
-      showBrowserNotification(`Reply Sent to ${phone}`, text, msgId);
     };
 
     window.deleteThread = async function (phone) {
@@ -839,9 +889,20 @@
 
     function renderAdminUsers() {
       const el = document.getElementById("adminUsersList");
-      if (!state.users.length) { el.innerHTML = `<div class="muted" style="margin:0;">Abhi koi user request nahi hai.</div>`; return; }
+      const filter = getAdminFilterQuery();
+      let users = state.users || [];
 
-      el.innerHTML = state.users.map((u) => {
+      if (filter) {
+        users = users.filter((u) =>
+          (u.name || "").toLowerCase().includes(filter) ||
+          (u.phone || "").includes(filter) ||
+          (u.status || "").toLowerCase().includes(filter)
+        );
+      }
+
+      if (!users.length) { el.innerHTML = `<div class="muted" style="margin:0;">Koi matching user nahi mila.</div>`; return; }
+
+      el.innerHTML = users.map((u) => {
         const exp = u.status === "approved" && u.expiresAt && Date.now() > u.expiresAt;
         const badge = u.status !== "approved"
           ? `<span class="badge badge-warn">Pending</span>`
@@ -896,14 +957,25 @@
 
     function renderAdminRecords() {
       const el = document.getElementById("adminRecordsList");
-      if (!state.adminRecords.length) { el.innerHTML = `<div class="muted" style="margin:0;">Koi searched record nahi hai.</div>`; return; }
+      const filter = getAdminFilterQuery();
+      let records = state.adminRecords || [];
 
-      el.innerHTML = state.adminRecords.map((r) => `
+      if (filter) {
+        records = records.filter((r) =>
+          (r.number || "").includes(filter) ||
+          (r.network || "").toLowerCase().includes(filter) ||
+          (r.searchedBy || "").toLowerCase().includes(filter) ||
+          (r.queryUsed || "").includes(filter)
+        );
+      }
+
+      if (!records.length) { el.innerHTML = `<div class="muted" style="margin:0;">Koi matching record nahi mila.</div>`; return; }
+
+      el.innerHTML = records.map((r) => `
         <div class="list-item">
           <div>
-            <strong>Number: ${escapeHtml(r.number)}</strong> | Name: ${escapeHtml(r.name)} | CNIC: ${escapeHtml(r.cnic)}<br/>
-            <small class="muted">Network: ${escapeHtml(r.network)} | Address: ${escapeHtml(r.address)}</small><br/>
-            <small class="muted">Query: ${escapeHtml(r.queryUsed)} • By: ${escapeHtml(r.searchedBy)} • ${escapeHtml(r.searchedAt)}</small>
+            <strong>Number: ${escapeHtml(r.number)}</strong> | Operator: ${escapeHtml(r.network)} | Prefix: ${escapeHtml(r.prefix)}<br/>
+            <small class="muted">Format: ${escapeHtml(r.intlFormat)} • By: ${escapeHtml(r.searchedBy)} • ${escapeHtml(r.searchedAt)}</small>
           </div>
           <button type="button" class="btn btn-danger" onclick="removeAdminRecord('${escapeHtml(r.id)}')">Remove</button>
         </div>
@@ -924,10 +996,38 @@
       renderAdminRecords();
     });
 
+    function startBackgroundSync() {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(async () => {
+        await loadAppState(true);
+        const session = getSession();
+        if (session?.role === "admin") {
+          if (document.activeElement?.tagName !== "INPUT") {
+            renderAdminThreads();
+            renderAdminUsers();
+            renderAdminRecords();
+          }
+        } else if (session?.role === "user") {
+          renderWaMessages(document.getElementById("userChatMessages"), session.phone, "user");
+        } else {
+          const guestPhone = document.getElementById("guestChatPhone")?.value.trim();
+          if (guestPhone && guestPhone.length === 11) {
+            renderWaMessages(document.getElementById("guestChatMessages"), guestPhone, "user");
+          }
+        }
+      }, 5000);
+    }
+
     (async function init() {
       refreshNotifStatus();
+      if ("serviceWorker" in navigator) {
+        try {
+          swRegistration = await navigator.serviceWorker.register("./sw.js");
+        } catch (_) {}
+      }
       await loadAppState();
       syncUI();
+      startBackgroundSync();
     })();
   </script>
 </body>
