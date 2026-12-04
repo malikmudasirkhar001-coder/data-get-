@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API Testing &amp; Admin Portal — Cloud Sync</title>
+  <title>API Lookup &amp; Admin Portal — Cloud Sync</title>
   <style>
     :root {
       --bg: #070b14;
@@ -218,7 +218,7 @@
     <section id="userPortal" class="hidden">
       <div class="grid-2">
         <div class="card search-section">
-          <h2>Mock API Record Lookup (Testing)</h2>
+          <h2>API Record Lookup (Testing)</h2>
           <p class="muted">11-digit Number (single record) ya 13-digit ID (multiple dummy records) darj karein.</p>
           <form id="lookupForm" class="search-row">
             <input type="text" id="lookupInput" class="digits-13" maxlength="13" inputmode="numeric" placeholder="11-digit Number ya 13-digit ID" required />
@@ -229,7 +229,7 @@
           <div id="resultContainer" class="result-card hidden">
             <div class="result-header">
               <div>
-                <h3 style="margin:0;" id="resultTitle">Mock API Records</h3>
+                <h3 style="margin:0;" id="resultTitle">API Records</h3>
                 <small class="muted" id="liveFetchMeta" style="margin:0;">Number, Name, Reference ID, Network &amp; City</small>
               </div>
               <button type="button" class="btn btn-success no-print" id="downloadPdfBtn">Download PDF</button>
@@ -305,9 +305,9 @@
     const CLOUD_HEADERS = { "Content-Type": "application/json" };
 
     const LOCAL_KEYS = {
-      STATE: "np_gh_state_v4",
-      SESSION: "np_gh_session_v4",
-      LAST_NOTIF: "np_gh_last_notif_v4"
+      STATE: "np_gh_state_v5",
+      SESSION: "np_gh_session_v5",
+      LAST_NOTIF: "np_gh_last_notif_v5"
     };
 
     let state = { users: [], threads: {}, adminRecords: [] };
@@ -725,53 +725,87 @@
       return "Test Network";
     }
 
-    // Live Mock API Fetcher (JSONPlaceholder)
+    // Live Mock API Fetcher with Automatic Local Fallback
     async function fetchMockRecordsFromApi(query) {
-      const res = await fetch(MOCK_API_URL, { method: "GET", cache: "no-store" });
-      if (!res.ok) throw new Error(`Mock API HTTP Error ${res.status}`);
-      const users = await res.json();
+      const dummyPool = [
+        { id: 1, name: "Ali Raza (Demo)", street: "12-B Satellite Town", city: "Multan" },
+        { id: 2, name: "Usman Tariq (Demo)", street: "45 Main Boulevard", city: "Lahore" },
+        { id: 3, name: "Bilal Ahmed (Demo)", street: "88 Jinnah Colony", city: "Faisalabad" },
+        { id: 4, name: "Hamza Khan (Demo)", street: "19 Clifton Block 4", city: "Karachi" },
+        { id: 5, name: "Zainab Bibi (Demo)", street: "07 Model Town", city: "Bahawalpur" },
+        { id: 6, name: "Ayesha Noor (Demo)", street: "34 Civil Lines", city: "Rawalpindi" }
+      ];
 
-      // If 13 digits entered, return 3 mock records to demonstrate multi-card rendering
-      // If 11 digits entered, return 1 mock record mapped to the searched number
+      let users = dummyPool;
+      let sourceLabel = "Local Demo Engine";
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3000);
+        const res = await fetch(MOCK_API_URL, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const apiData = await res.json();
+          if (Array.isArray(apiData) && apiData.length) {
+            users = apiData.map((u) => ({
+              id: u.id,
+              name: `${u.name} (Mock)`,
+              street: u.address?.street || "Demo Street",
+              city: u.address?.city || "Demo City"
+            }));
+            sourceLabel = "JSONPlaceholder Live API";
+          }
+        }
+      } catch (_) {
+        // Automatic fallback if external API is blocked on mobile network
+      }
+
       const sliceCount = query.length === 13 ? 3 : 1;
       const startIndex = parseInt(query.slice(-1), 10) % (users.length - sliceCount);
       const selected = users.slice(startIndex, startIndex + sliceCount);
 
-      return selected.map((u, idx) => {
-        const mockPhone = query.length === 11
-          ? query
-          : `030${u.id}${String(100000 + u.id * 137).slice(0, 6)}`;
-        const mockRefId = query.length === 13
-          ? query
-          : `36302-${String(1000000 + u.id * 9123).slice(0, 7)}-${(idx + 1) % 9}`;
+      return {
+        sourceLabel,
+        records: selected.map((u, idx) => {
+          const mockPhone = query.length === 11
+            ? query
+            : `030${u.id}${String(100000 + u.id * 137).slice(0, 6)}`;
+          const mockRefId = query.length === 13
+            ? query
+            : `36302-${String(1000000 + u.id * 9123).slice(0, 7)}-${(idx + 1) % 9}`;
 
-        return {
-          number: mockPhone,
-          name: `${u.name} (Mock)`,
-          cnic: mockRefId,
-          network: detectPrefixNetwork(mockPhone),
-          address: `${u.address.street}, ${u.address.city}`
-        };
-      });
+          return {
+            number: mockPhone,
+            name: u.name,
+            cnic: mockRefId,
+            network: detectPrefixNetwork(mockPhone),
+            address: `${u.street}, ${u.city}`
+          };
+        })
+      };
     }
 
-    function renderFilteredRecords(records, fetchedTime, query) {
+    function renderFilteredRecords(records, fetchedTime, query, sourceLabel) {
       const container = document.getElementById("resultContainer");
       const listContainer = document.getElementById("filteredRecordsContainer");
       document.getElementById("resultTitle").textContent = query.length === 13
-        ? `Mock Multi-Record Output (${records.length} Found)`
-        : "Mock Single Record Output";
-      document.getElementById("liveFetchMeta").textContent = `JSONPlaceholder API response at ${fetchedTime}`;
+        ? `Multi-Record Output (${records.length} Found)`
+        : "Single Record Output";
+      document.getElementById("liveFetchMeta").textContent = `${sourceLabel} • ${fetchedTime}`;
 
       listContainer.innerHTML = records.map((rec, idx) => `
         <div class="record-block">
-          <div class="record-tag">Dummy Record #${idx + 1}</div>
+          <div class="record-tag">Record #${idx + 1}</div>
           <div class="info-grid">
             <div class="info-tile"><div class="info-label">Number</div><div class="info-value">${escapeHtml(rec.number)}</div></div>
             <div class="info-tile"><div class="info-label">Name</div><div class="info-value">${escapeHtml(rec.name)}</div></div>
             <div class="info-tile"><div class="info-label">Reference ID</div><div class="info-value">${escapeHtml(rec.cnic)}</div></div>
             <div class="info-tile"><div class="info-label">Network</div><div class="info-value">${escapeHtml(rec.network)}</div></div>
-            <div class="info-tile" style="grid-column:1/-1;"><div class="info-label">Mock Address</div><div class="info-value">${escapeHtml(rec.address)}</div></div>
+            <div class="info-tile" style="grid-column:1/-1;"><div class="info-label">Address</div><div class="info-value">${escapeHtml(rec.address)}</div></div>
           </div>
         </div>
       `).join("");
@@ -806,9 +840,9 @@
       document.getElementById("resultContainer").classList.add("hidden");
 
       try {
-        const records = await fetchMockRecordsFromApi(query);
-        renderFilteredRecords(records, new Date().toLocaleTimeString(), query);
-        showMsg(msgEl, `${records.length} mock record(s) live API se load aur cloud mein save ho gaye.`, "ok");
+        const { records, sourceLabel } = await fetchMockRecordsFromApi(query);
+        renderFilteredRecords(records, new Date().toLocaleTimeString(), query, sourceLabel);
+        showMsg(msgEl, `${records.length} record(s) load aur cloud mein save ho gaye.`, "ok");
 
         const stamp = new Date().toLocaleString();
         records.forEach((r) => {
@@ -823,7 +857,7 @@
         await saveAppState();
         renderUserHistory(session.phone);
       } catch (err) {
-        showMsg(msgEl, `API Error: ${err.message}`, "error");
+        showMsg(msgEl, `Error: ${err.message}`, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Search";
