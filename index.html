@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telecom Prefix &amp; Admin Portal — Cloud Sync</title>
+  <title>API Testing &amp; Admin Portal — Cloud Sync</title>
   <style>
     :root {
       --bg: #070b14;
@@ -102,6 +102,7 @@
     .result-card { margin-top: 18px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .result-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .record-block { background: rgba(7, 11, 20, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .record-block:last-child { margin-bottom: 0; }
     .record-tag { font-size: 11px; font-weight: 700; color: var(--accent-2); margin-bottom: 8px; text-transform: uppercase; }
     .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 560px) { .info-grid { grid-template-columns: 1fr; } }
@@ -134,7 +135,7 @@
     <div class="topbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>Telecom Prefix &amp; Admin Portal</span>
+        <span>API Lookup &amp; Admin Portal</span>
       </div>
       <div class="nav-actions">
         <span class="badge badge-warn" id="syncBadge">Connecting Cloud...</span>
@@ -195,7 +196,7 @@
 
       <div class="card">
         <h2>Admin WhatsApp Chat</h2>
-        <p class="muted">Apna 11-digit number likhein—yahan se chat shuru hogi aur save rahegi.</p>
+        <p class="muted">Apna 11-digit number likhein—yahan se chat shuru hogi aur cloud mein save rahegi.</p>
         <div class="field">
           <label for="guestChatPhone">Aap ka 11-Digit Number</label>
           <input type="text" id="guestChatPhone" class="digits-11" maxlength="11" inputmode="numeric" placeholder="03XXXXXXXXX" />
@@ -217,19 +218,19 @@
     <section id="userPortal" class="hidden">
       <div class="grid-2">
         <div class="card search-section">
-          <h2>Telecom Prefix Analyzer</h2>
-          <p class="muted">11-digit Mobile Number darj karein (Operator aur Prefix details check karne ke liye).</p>
+          <h2>Mock API Record Lookup (Testing)</h2>
+          <p class="muted">11-digit Number (single record) ya 13-digit ID (multiple dummy records) darj karein.</p>
           <form id="lookupForm" class="search-row">
-            <input type="text" id="lookupInput" class="digits-11" maxlength="11" inputmode="numeric" placeholder="03XXXXXXXXX (11-digit Number)" required />
-            <button type="submit" class="btn btn-primary" style="width:auto;" id="lookupBtn">Analyze</button>
+            <input type="text" id="lookupInput" class="digits-13" maxlength="13" inputmode="numeric" placeholder="11-digit Number ya 13-digit ID" required />
+            <button type="submit" class="btn btn-primary" style="width:auto;" id="lookupBtn">Search</button>
           </form>
           <div id="lookupMsg" class="msg"></div>
 
           <div id="resultContainer" class="result-card hidden">
             <div class="result-header">
               <div>
-                <h3 style="margin:0;" id="resultTitle">Prefix Analysis Result</h3>
-                <small class="muted" id="liveFetchMeta" style="margin:0;">Local Operator &amp; Format Check</small>
+                <h3 style="margin:0;" id="resultTitle">Mock API Records</h3>
+                <small class="muted" id="liveFetchMeta" style="margin:0;">Number, Name, Reference ID, Network &amp; City</small>
               </div>
               <button type="button" class="btn btn-success no-print" id="downloadPdfBtn">Download PDF</button>
             </div>
@@ -269,13 +270,13 @@
         <h2>Admin Panel Global Search</h2>
         <p class="muted">Users, chats, ya searched records mein naam ya number search karein.</p>
         <div class="admin-search-bar">
-          <input type="text" id="adminGlobalSearch" placeholder="Search by Name, Phone Number, Operator, or Message..." />
+          <input type="text" id="adminGlobalSearch" placeholder="Search by Name, Phone Number, Network, or Message..." />
         </div>
       </div>
 
       <div class="card">
         <h2>User WhatsApp Chats &amp; Direct Notifications</h2>
-        <p class="muted">Har user ki chat alag save hoti hai. Reply bhejne par user ke phone/browser mein real-time notification jayegi.</p>
+        <p class="muted">Har user ki chat alag save hoti hai. Reply bhejne par user ke browser mein real-time notification jayegi.</p>
         <div id="adminThreadsList" class="list"></div>
       </div>
 
@@ -287,7 +288,7 @@
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
-            <h2>Searched Numbers Storage</h2>
+            <h2>Searched Records Storage</h2>
             <p class="muted" style="margin:0;">Cloud mein save shuda searched records.</p>
           </div>
           <button type="button" class="btn btn-danger" id="clearAllAdminBtn">Remove All Records</button>
@@ -298,14 +299,15 @@
   </div>
 
   <script>
+    const MOCK_API_URL = "https://jsonplaceholder.typicode.com/users";
     const ADMIN_AUTH = { phone: "03293362788", password: "Mudasir11@" };
     const FIREBASE_DB_URL = "https://decision-b42a6-default-rtdb.firebaseio.com/portal.json";
     const CLOUD_HEADERS = { "Content-Type": "application/json" };
 
     const LOCAL_KEYS = {
-      STATE: "np_gh_state_v3",
-      SESSION: "np_gh_session_v3",
-      LAST_NOTIF: "np_gh_last_notif_v3"
+      STATE: "np_gh_state_v4",
+      SESSION: "np_gh_session_v4",
+      LAST_NOTIF: "np_gh_last_notif_v4"
     };
 
     let state = { users: [], threads: {}, adminRecords: [] };
@@ -317,6 +319,9 @@
     document.addEventListener("input", (e) => {
       if (e.target.classList.contains("digits-11")) {
         e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11);
+      }
+      if (e.target.classList.contains("digits-13")) {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 13);
       }
     });
 
@@ -341,7 +346,6 @@
       });
     }
 
-    // Browser Notification Setup
     const notifPermBtn = document.getElementById("notifPermBtn");
     function refreshNotifStatus() {
       if (!("Notification" in window)) {
@@ -484,7 +488,6 @@
       } catch (_) {}
     }
 
-    // Auth Tabs
     const tabBtns = document.querySelectorAll(".tab-btn");
     const loginForm = document.getElementById("loginForm");
     const signupForm = document.getElementById("signupForm");
@@ -568,7 +571,6 @@
       syncUI();
     });
 
-    // Chat Rendering & Messaging
     function renderWaMessages(containerEl, phone, viewerRole) {
       const thread = state.threads[phone];
       if (!phone || phone.length !== 11) {
@@ -712,41 +714,64 @@
       syncServiceWorkerWatch();
     }
 
-    function analyzePakTelecomPrefix(phone) {
-      const prefix = phone.slice(0, 4);
-      let network = "Unknown / Other Network";
-      if (/^030[0-9]$/.test(prefix)) network = "Jazz (Mobilink)";
-      else if (/^032[0-9]$/.test(prefix)) network = "Jazz (Warid)";
-      else if (/^031[0-9]$/.test(prefix)) network = "Zong (CMPak)";
-      else if (/^033[0-9]$/.test(prefix)) network = "Ufone (PTML)";
-      else if (/^034[0-9]$/.test(prefix)) network = "Telenor Pakistan";
-      else if (/^0355$/.test(prefix)) network = "SCO (SCOM)";
-
-      const isValidFormat = /^03\d{9}$/.test(phone);
-      return [{
-        number: phone,
-        prefix: prefix,
-        network: network,
-        formatStatus: isValidFormat ? "Valid 11-Digit Mobile Format" : "Invalid Mobile Format",
-        intlFormat: `+92 ${phone.slice(1, 4)} ${phone.slice(4)}`
-      }];
+    function detectPrefixNetwork(phone) {
+      const p = phone.slice(0, 4);
+      if (/^030[0-9]$/.test(p)) return "Jazz (Mobilink)";
+      if (/^032[0-9]$/.test(p)) return "Jazz (Warid)";
+      if (/^031[0-9]$/.test(p)) return "Zong (CMPak)";
+      if (/^033[0-9]$/.test(p)) return "Ufone (PTML)";
+      if (/^034[0-9]$/.test(p)) return "Telenor Pakistan";
+      if (/^0355$/.test(p)) return "SCO (SCOM)";
+      return "Test Network";
     }
 
-    function renderFilteredRecords(records, fetchedTime) {
+    // Live Mock API Fetcher (JSONPlaceholder)
+    async function fetchMockRecordsFromApi(query) {
+      const res = await fetch(MOCK_API_URL, { method: "GET", cache: "no-store" });
+      if (!res.ok) throw new Error(`Mock API HTTP Error ${res.status}`);
+      const users = await res.json();
+
+      // If 13 digits entered, return 3 mock records to demonstrate multi-card rendering
+      // If 11 digits entered, return 1 mock record mapped to the searched number
+      const sliceCount = query.length === 13 ? 3 : 1;
+      const startIndex = parseInt(query.slice(-1), 10) % (users.length - sliceCount);
+      const selected = users.slice(startIndex, startIndex + sliceCount);
+
+      return selected.map((u, idx) => {
+        const mockPhone = query.length === 11
+          ? query
+          : `030${u.id}${String(100000 + u.id * 137).slice(0, 6)}`;
+        const mockRefId = query.length === 13
+          ? query
+          : `36302-${String(1000000 + u.id * 9123).slice(0, 7)}-${(idx + 1) % 9}`;
+
+        return {
+          number: mockPhone,
+          name: `${u.name} (Mock)`,
+          cnic: mockRefId,
+          network: detectPrefixNetwork(mockPhone),
+          address: `${u.address.street}, ${u.address.city}`
+        };
+      });
+    }
+
+    function renderFilteredRecords(records, fetchedTime, query) {
       const container = document.getElementById("resultContainer");
       const listContainer = document.getElementById("filteredRecordsContainer");
-      document.getElementById("resultTitle").textContent = "Prefix & Operator Analysis";
-      document.getElementById("liveFetchMeta").textContent = `Checked locally at ${fetchedTime}`;
+      document.getElementById("resultTitle").textContent = query.length === 13
+        ? `Mock Multi-Record Output (${records.length} Found)`
+        : "Mock Single Record Output";
+      document.getElementById("liveFetchMeta").textContent = `JSONPlaceholder API response at ${fetchedTime}`;
 
       listContainer.innerHTML = records.map((rec, idx) => `
         <div class="record-block">
-          <div class="record-tag">Analysis #${idx + 1}</div>
+          <div class="record-tag">Dummy Record #${idx + 1}</div>
           <div class="info-grid">
             <div class="info-tile"><div class="info-label">Number</div><div class="info-value">${escapeHtml(rec.number)}</div></div>
-            <div class="info-tile"><div class="info-label">Prefix Code</div><div class="info-value">${escapeHtml(rec.prefix)}</div></div>
-            <div class="info-tile"><div class="info-label">Original Operator</div><div class="info-value">${escapeHtml(rec.network)}</div></div>
-            <div class="info-tile"><div class="info-label">International Format</div><div class="info-value">${escapeHtml(rec.intlFormat)}</div></div>
-            <div class="info-tile" style="grid-column:1/-1;"><div class="info-label">Validation Status</div><div class="info-value">${escapeHtml(rec.formatStatus)}</div></div>
+            <div class="info-tile"><div class="info-label">Name</div><div class="info-value">${escapeHtml(rec.name)}</div></div>
+            <div class="info-tile"><div class="info-label">Reference ID</div><div class="info-value">${escapeHtml(rec.cnic)}</div></div>
+            <div class="info-tile"><div class="info-label">Network</div><div class="info-value">${escapeHtml(rec.network)}</div></div>
+            <div class="info-tile" style="grid-column:1/-1;"><div class="info-label">Mock Address</div><div class="info-value">${escapeHtml(rec.address)}</div></div>
           </div>
         </div>
       `).join("");
@@ -768,27 +793,41 @@
       }
 
       const msgEl = document.getElementById("lookupMsg");
+      const btn = document.getElementById("lookupBtn");
       const query = document.getElementById("lookupInput").value.trim();
       clearMsg(msgEl);
 
-      if (query.length !== 11) return showMsg(msgEl, "11-digit Mobile Number darj karein.");
+      if (query.length !== 11 && query.length !== 13) {
+        return showMsg(msgEl, "11-digit Number ya 13-digit ID darj karein.");
+      }
 
-      const records = analyzePakTelecomPrefix(query);
-      renderFilteredRecords(records, new Date().toLocaleTimeString());
-      showMsg(msgEl, "Prefix analysis complete aur cloud history mein save ho gayi.", "ok");
+      btn.disabled = true;
+      btn.textContent = "Fetching...";
+      document.getElementById("resultContainer").classList.add("hidden");
 
-      const stamp = new Date().toLocaleString();
-      records.forEach((r) => {
-        state.adminRecords.unshift({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          searchedBy: `${session.name} (${session.phone})`,
-          queryUsed: query,
-          searchedAt: stamp,
-          ...r
+      try {
+        const records = await fetchMockRecordsFromApi(query);
+        renderFilteredRecords(records, new Date().toLocaleTimeString(), query);
+        showMsg(msgEl, `${records.length} mock record(s) live API se load aur cloud mein save ho gaye.`, "ok");
+
+        const stamp = new Date().toLocaleString();
+        records.forEach((r) => {
+          state.adminRecords.unshift({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            searchedBy: `${session.name} (${session.phone})`,
+            queryUsed: query,
+            searchedAt: stamp,
+            ...r
+          });
         });
-      });
-      await saveAppState();
-      renderUserHistory(session.phone);
+        await saveAppState();
+        renderUserHistory(session.phone);
+      } catch (err) {
+        showMsg(msgEl, `API Error: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Search";
+      }
     });
 
     document.getElementById("downloadPdfBtn").addEventListener("click", () => window.print());
@@ -799,7 +838,7 @@
       if (!items.length) { el.innerHTML = `<div class="muted" style="margin:0;">Koi history nahi hai.</div>`; return; }
       el.innerHTML = items.map((item) => `
         <div class="list-item">
-          <div><strong>${escapeHtml(item.number)}</strong> — ${escapeHtml(item.network)}<br/><small class="muted">Prefix: ${escapeHtml(item.prefix)} • ${escapeHtml(item.intlFormat)}</small></div>
+          <div><strong>${escapeHtml(item.number)}</strong> — ${escapeHtml(item.name)}<br/><small class="muted">ID: ${escapeHtml(item.cnic)} • ${escapeHtml(item.network)}</small></div>
           <small class="muted">${escapeHtml(item.searchedAt)}</small>
         </div>
       `).join("");
@@ -963,9 +1002,10 @@
       if (filter) {
         records = records.filter((r) =>
           (r.number || "").includes(filter) ||
+          (r.name || "").toLowerCase().includes(filter) ||
+          (r.cnic || "").includes(filter) ||
           (r.network || "").toLowerCase().includes(filter) ||
-          (r.searchedBy || "").toLowerCase().includes(filter) ||
-          (r.queryUsed || "").includes(filter)
+          (r.searchedBy || "").toLowerCase().includes(filter)
         );
       }
 
@@ -974,8 +1014,9 @@
       el.innerHTML = records.map((r) => `
         <div class="list-item">
           <div>
-            <strong>Number: ${escapeHtml(r.number)}</strong> | Operator: ${escapeHtml(r.network)} | Prefix: ${escapeHtml(r.prefix)}<br/>
-            <small class="muted">Format: ${escapeHtml(r.intlFormat)} • By: ${escapeHtml(r.searchedBy)} • ${escapeHtml(r.searchedAt)}</small>
+            <strong>Number: ${escapeHtml(r.number)}</strong> | Name: ${escapeHtml(r.name)} | ID: ${escapeHtml(r.cnic)}<br/>
+            <small class="muted">Network: ${escapeHtml(r.network)} | Address: ${escapeHtml(r.address)}</small><br/>
+            <small class="muted">Query: ${escapeHtml(r.queryUsed)} • By: ${escapeHtml(r.searchedBy)} • ${escapeHtml(r.searchedAt)}</small>
           </div>
           <button type="button" class="btn btn-danger" onclick="removeAdminRecord('${escapeHtml(r.id)}')">Remove</button>
         </div>
