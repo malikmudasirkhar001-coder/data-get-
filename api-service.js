@@ -1,7 +1,7 @@
 // ==========================================
 // 1. APNA API ENDPOINT YAHAN SET KAREIN
 // ==========================================
-const API_BASE_URL = "..."; // Yahan apna API URL likhein (e.g. https://wasifali.biz.id/public_apis/sim-info-api.php?search=https://wasifali.biz.id/public_apis/sim-info-api.php?search=)
+const API_BASE_URL = "https://wasifali.biz.id/public_apis/sim-info-api.php?search=";
 
 // ==========================================
 // 2. DATA FETCHING & PARSING ENGINE
@@ -12,14 +12,19 @@ window.PortalApiService = {
       throw new Error("Pehle api-service.js file mein API_BASE_URL set karein.");
     }
 
-    const separator = API_BASE_URL.includes("?") ? "&" : "?";
+    // Query ko clean karein (spaces, dashes remove)
+    const cleanQuery = String(query).replace(/[\s\-+]/g, "").trim();
+    if (!cleanQuery) throw new Error("Valid number ya CNIC enter karein.");
+
+    // Agar API URL pehle se "search=" pe khatam ho rahi hai
     const requestUrl = API_BASE_URL.endsWith("=")
-      ? `${API_BASE_URL}${encodeURIComponent(query)}&_t=${Date.now()}`
-      : `${API_BASE_URL}${separator}search=${encodeURIComponent(query)}&_t=${Date.now()}`;
+      ? `${API_BASE_URL}${encodeURIComponent(cleanQuery)}&_t=${Date.now()}`
+      : `${API_BASE_URL}${API_BASE_URL.includes("?") ? "&" : "?"}search=${encodeURIComponent(cleanQuery)}&_t=${Date.now()}`;
 
     const response = await fetch(requestUrl, {
       method: "GET",
-      cache: "no-store"
+      cache: "no-store",
+      headers: { "Accept": "application/json" }
     });
 
     if (!response.ok) {
@@ -34,7 +39,7 @@ window.PortalApiService = {
       throw new Error("API se valid JSON response nahi mila.");
     }
 
-    return this.normalizeRecords(parsedJson, query);
+    return this.normalizeRecords(parsedJson, cleanQuery);
   },
 
   // Single ya Multiple records ko extract karke UI cards ke liye tayyar karna
@@ -76,13 +81,17 @@ window.PortalApiService = {
         return null;
       };
 
-      const detectedNumber = pick(["number", "mobile", "phone", "msisdn"]) || (searchedQuery.length === 11 ? searchedQuery : "N/A");
+      const detectedNumber =
+        pick(["number", "mobile", "phone", "msisdn"]) ||
+        (searchedQuery.length === 11 ? searchedQuery : "N/A");
 
       return {
         number: detectedNumber,
         name: pick(["name", "holder", "owner", "fullname", "subscriber", "title"]) || "N/A",
-        cnic: pick(["cnic", "nic", "idcard", "identity", "id"]) || (searchedQuery.length === 13 ? searchedQuery : "N/A"),
-        network: pick(["network", "operator", "sim", "carrier", "provider"]) || this.detectNetworkPrefix(detectedNumber),
+        cnic: pick(["cnic", "nic", "idcard", "identity", "id"]) ||
+          (searchedQuery.length === 13 ? searchedQuery : "N/A"),
+        network: pick(["network", "operator", "sim", "carrier", "provider"]) ||
+          this.detectNetworkPrefix(detectedNumber),
         address: pick(["address", "location", "city", "area", "region"]) || "N/A"
       };
     });
