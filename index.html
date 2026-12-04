@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API Lookup &amp; Admin Portal — Cloud Sync</title>
+  <title>Portal UI &amp; Admin Panel — Modular Sync</title>
   <style>
     :root {
       --bg: #070b14;
@@ -135,7 +135,7 @@
     <div class="topbar">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>API Lookup &amp; Admin Portal</span>
+        <span>Record Lookup &amp; Admin Portal</span>
       </div>
       <div class="nav-actions">
         <span class="badge badge-warn" id="syncBadge">Connecting Cloud...</span>
@@ -218,8 +218,8 @@
     <section id="userPortal" class="hidden">
       <div class="grid-2">
         <div class="card search-section">
-          <h2>API Record Lookup (Testing)</h2>
-          <p class="muted">11-digit Number (single record) ya 13-digit ID (multiple dummy records) darj karein.</p>
+          <h2>Record Lookup (External API File)</h2>
+          <p class="muted">11-digit Number ya 13-digit ID darj karein—data <code>api-service.js</code> se fetch hoga.</p>
           <form id="lookupForm" class="search-row">
             <input type="text" id="lookupInput" class="digits-13" maxlength="13" inputmode="numeric" placeholder="11-digit Number ya 13-digit ID" required />
             <button type="submit" class="btn btn-primary" style="width:auto;" id="lookupBtn">Search</button>
@@ -229,8 +229,8 @@
           <div id="resultContainer" class="result-card hidden">
             <div class="result-header">
               <div>
-                <h3 style="margin:0;" id="resultTitle">API Records</h3>
-                <small class="muted" id="liveFetchMeta" style="margin:0;">Number, Name, Reference ID, Network &amp; City</small>
+                <h3 style="margin:0;" id="resultTitle">Fetched Records</h3>
+                <small class="muted" id="liveFetchMeta" style="margin:0;">Number, Name, CNIC/ID, Network &amp; Address</small>
               </div>
               <button type="button" class="btn btn-success no-print" id="downloadPdfBtn">Download PDF</button>
             </div>
@@ -298,16 +298,18 @@
     </section>
   </div>
 
+  <!-- Alag API File Import -->
+  <script src="./api-service.js"></script>
+
   <script>
-    const MOCK_API_URL = "https://jsonplaceholder.typicode.com/users";
     const ADMIN_AUTH = { phone: "03293362788", password: "Mudasir11@" };
     const FIREBASE_DB_URL = "https://decision-b42a6-default-rtdb.firebaseio.com/portal.json";
     const CLOUD_HEADERS = { "Content-Type": "application/json" };
 
     const LOCAL_KEYS = {
-      STATE: "np_gh_state_v5",
-      SESSION: "np_gh_session_v5",
-      LAST_NOTIF: "np_gh_last_notif_v5"
+      STATE: "np_gh_state_v6",
+      SESSION: "np_gh_session_v6",
+      LAST_NOTIF: "np_gh_last_notif_v6"
     };
 
     let state = { users: [], threads: {}, adminRecords: [] };
@@ -714,88 +716,14 @@
       syncServiceWorkerWatch();
     }
 
-    function detectPrefixNetwork(phone) {
-      const p = phone.slice(0, 4);
-      if (/^030[0-9]$/.test(p)) return "Jazz (Mobilink)";
-      if (/^032[0-9]$/.test(p)) return "Jazz (Warid)";
-      if (/^031[0-9]$/.test(p)) return "Zong (CMPak)";
-      if (/^033[0-9]$/.test(p)) return "Ufone (PTML)";
-      if (/^034[0-9]$/.test(p)) return "Telenor Pakistan";
-      if (/^0355$/.test(p)) return "SCO (SCOM)";
-      return "Test Network";
-    }
-
-    // Live Mock API Fetcher with Automatic Local Fallback
-    async function fetchMockRecordsFromApi(query) {
-      const dummyPool = [
-        { id: 1, name: "Ali Raza (Demo)", street: "12-B Satellite Town", city: "Multan" },
-        { id: 2, name: "Usman Tariq (Demo)", street: "45 Main Boulevard", city: "Lahore" },
-        { id: 3, name: "Bilal Ahmed (Demo)", street: "88 Jinnah Colony", city: "Faisalabad" },
-        { id: 4, name: "Hamza Khan (Demo)", street: "19 Clifton Block 4", city: "Karachi" },
-        { id: 5, name: "Zainab Bibi (Demo)", street: "07 Model Town", city: "Bahawalpur" },
-        { id: 6, name: "Ayesha Noor (Demo)", street: "34 Civil Lines", city: "Rawalpindi" }
-      ];
-
-      let users = dummyPool;
-      let sourceLabel = "Local Demo Engine";
-
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-        const res = await fetch(MOCK_API_URL, {
-          method: "GET",
-          cache: "no-store",
-          signal: controller.signal
-        });
-        clearTimeout(timeout);
-        if (res.ok) {
-          const apiData = await res.json();
-          if (Array.isArray(apiData) && apiData.length) {
-            users = apiData.map((u) => ({
-              id: u.id,
-              name: `${u.name} (Mock)`,
-              street: u.address?.street || "Demo Street",
-              city: u.address?.city || "Demo City"
-            }));
-            sourceLabel = "JSONPlaceholder Live API";
-          }
-        }
-      } catch (_) {
-        // Automatic fallback if external API is blocked on mobile network
-      }
-
-      const sliceCount = query.length === 13 ? 3 : 1;
-      const startIndex = parseInt(query.slice(-1), 10) % (users.length - sliceCount);
-      const selected = users.slice(startIndex, startIndex + sliceCount);
-
-      return {
-        sourceLabel,
-        records: selected.map((u, idx) => {
-          const mockPhone = query.length === 11
-            ? query
-            : `030${u.id}${String(100000 + u.id * 137).slice(0, 6)}`;
-          const mockRefId = query.length === 13
-            ? query
-            : `36302-${String(1000000 + u.id * 9123).slice(0, 7)}-${(idx + 1) % 9}`;
-
-          return {
-            number: mockPhone,
-            name: u.name,
-            cnic: mockRefId,
-            network: detectPrefixNetwork(mockPhone),
-            address: `${u.street}, ${u.city}`
-          };
-        })
-      };
-    }
-
-    function renderFilteredRecords(records, fetchedTime, query, sourceLabel) {
+    // Multiple / Single Records Card Renderer
+    function renderFilteredRecords(records, fetchedTime, query) {
       const container = document.getElementById("resultContainer");
       const listContainer = document.getElementById("filteredRecordsContainer");
       document.getElementById("resultTitle").textContent = query.length === 13
-        ? `Multi-Record Output (${records.length} Found)`
-        : "Single Record Output";
-      document.getElementById("liveFetchMeta").textContent = `${sourceLabel} • ${fetchedTime}`;
+        ? `ID Lookup Results (${records.length} Found)`
+        : `Number Lookup Result (${records.length} Found)`;
+      document.getElementById("liveFetchMeta").textContent = `Loaded from api-service.js at ${fetchedTime}`;
 
       listContainer.innerHTML = records.map((rec, idx) => `
         <div class="record-block">
@@ -803,7 +731,7 @@
           <div class="info-grid">
             <div class="info-tile"><div class="info-label">Number</div><div class="info-value">${escapeHtml(rec.number)}</div></div>
             <div class="info-tile"><div class="info-label">Name</div><div class="info-value">${escapeHtml(rec.name)}</div></div>
-            <div class="info-tile"><div class="info-label">Reference ID</div><div class="info-value">${escapeHtml(rec.cnic)}</div></div>
+            <div class="info-tile"><div class="info-label">CNIC / ID</div><div class="info-value">${escapeHtml(rec.cnic)}</div></div>
             <div class="info-tile"><div class="info-label">Network</div><div class="info-value">${escapeHtml(rec.network)}</div></div>
             <div class="info-tile" style="grid-column:1/-1;"><div class="info-label">Address</div><div class="info-value">${escapeHtml(rec.address)}</div></div>
           </div>
@@ -835,13 +763,17 @@
         return showMsg(msgEl, "11-digit Number ya 13-digit ID darj karein.");
       }
 
+      if (!window.PortalApiService) {
+        return showMsg(msgEl, "Error: api-service.js file load nahi hui.");
+      }
+
       btn.disabled = true;
       btn.textContent = "Fetching...";
       document.getElementById("resultContainer").classList.add("hidden");
 
       try {
-        const { records, sourceLabel } = await fetchMockRecordsFromApi(query);
-        renderFilteredRecords(records, new Date().toLocaleTimeString(), query, sourceLabel);
+        const records = await window.PortalApiService.fetchRecords(query);
+        renderFilteredRecords(records, new Date().toLocaleTimeString(), query);
         showMsg(msgEl, `${records.length} record(s) load aur cloud mein save ho gaye.`, "ok");
 
         const stamp = new Date().toLocaleString();
@@ -857,7 +789,7 @@
         await saveAppState();
         renderUserHistory(session.phone);
       } catch (err) {
-        showMsg(msgEl, `Error: ${err.message}`, "error");
+        showMsg(msgEl, err.message, "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "Search";
@@ -872,7 +804,7 @@
       if (!items.length) { el.innerHTML = `<div class="muted" style="margin:0;">Koi history nahi hai.</div>`; return; }
       el.innerHTML = items.map((item) => `
         <div class="list-item">
-          <div><strong>${escapeHtml(item.number)}</strong> — ${escapeHtml(item.name)}<br/><small class="muted">ID: ${escapeHtml(item.cnic)} • ${escapeHtml(item.network)}</small></div>
+          <div><strong>${escapeHtml(item.number)}</strong> — ${escapeHtml(item.name)}<br/><small class="muted">CNIC/ID: ${escapeHtml(item.cnic)} • ${escapeHtml(item.network)}</small></div>
           <small class="muted">${escapeHtml(item.searchedAt)}</small>
         </div>
       `).join("");
@@ -1048,7 +980,7 @@
       el.innerHTML = records.map((r) => `
         <div class="list-item">
           <div>
-            <strong>Number: ${escapeHtml(r.number)}</strong> | Name: ${escapeHtml(r.name)} | ID: ${escapeHtml(r.cnic)}<br/>
+            <strong>Number: ${escapeHtml(r.number)}</strong> | Name: ${escapeHtml(r.name)} | CNIC/ID: ${escapeHtml(r.cnic)}<br/>
             <small class="muted">Network: ${escapeHtml(r.network)} | Address: ${escapeHtml(r.address)}</small><br/>
             <small class="muted">Query: ${escapeHtml(r.queryUsed)} • By: ${escapeHtml(r.searchedBy)} • ${escapeHtml(r.searchedAt)}</small>
           </div>
