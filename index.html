@@ -123,9 +123,25 @@
     .grant-controls select { width: 105px; padding: 7px 9px; font-size: 13px; }
     .admin-search-bar { margin-bottom: 14px; }
     .hidden { display: none !important; }
+    .notif-prompt {
+      display: none;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(129, 140, 248, 0.15));
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .notif-prompt.show { display: flex; }
+    .notif-prompt .nptxt { font-size: 13px; color: #cbd5e1; line-height: 1.5; flex: 1; min-width: 200px; }
+    .notif-prompt .nptxt strong { color: var(--accent); }
+    .notif-prompt .npbtns { display: flex; gap: 8px; flex-shrink: 0; }
     @media print {
       body { background: #fff; color: #000; padding: 0; }
-      .topbar, .search-section, .history-card, .admin-card, .support-card, .no-print { display: none !important; }
+      .topbar, .search-section, .history-card, .admin-card, .support-card, .no-print, .notif-prompt { display: none !important; }
       .card, .result-card, .record-block, .info-tile { background: #fff; color: #000; border: 1px solid #cbd5e1; box-shadow: none; }
     }
   </style>
@@ -140,9 +156,21 @@
       <div class="nav-actions">
         <span class="badge badge-warn" id="syncBadge">Connecting Cloud...</span>
         <button type="button" class="btn btn-outline" id="notifPermBtn">Allow Browser Notifications</button>
+        <button type="button" class="btn btn-outline hidden" id="testNotifBtn">🔔 Test</button>
         <span class="badge" id="sessionBadge">Guest</span>
         <span class="badge badge-warn hidden" id="timerBadge"></span>
         <button class="btn btn-outline hidden" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <!-- Notification Permission Banner -->
+    <div class="notif-prompt" id="notifPrompt">
+      <div class="nptxt">
+        🔔 <strong>Notifications enable karein</strong> — search results, admin replies, aur chat messages ka alert paane ke liye browser permission dein.
+      </div>
+      <div class="npbtns">
+        <button type="button" class="btn btn-success" id="notifPromptAllow">Allow Now</button>
+        <button type="button" class="btn btn-outline" id="notifPromptLater">Later</button>
       </div>
     </div>
 
@@ -298,7 +326,6 @@
     </section>
   </div>
 
-  <!-- Alag API File Import -->
   <script src="./api-service.js"></script>
 
   <script>
@@ -309,7 +336,8 @@
     const LOCAL_KEYS = {
       STATE: "np_gh_state_v6",
       SESSION: "np_gh_session_v6",
-      LAST_NOTIF: "np_gh_last_notif_v6"
+      LAST_NOTIF: "np_gh_last_notif_v6",
+      NOTIF_PROMPT_DISMISSED: "np_gh_notif_prompt_dismissed_v1"
     };
 
     let state = { users: [], threads: {}, adminRecords: [] };
@@ -348,49 +376,141 @@
       });
     }
 
+    // ============================================================
+    // 🔔 NOTIFICATION MANAGER
+    // ============================================================
     const notifPermBtn = document.getElementById("notifPermBtn");
+    const testNotifBtn = document.getElementById("testNotifBtn");
+    const notifPrompt  = document.getElementById("notifPrompt");
+
+    function isNotifSupported() {
+      return "Notification" in window && "serviceWorker" in navigator;
+    }
+
     function refreshNotifStatus() {
       if (!("Notification" in window)) {
-        notifPermBtn.textContent = "Notifications Not Supported";
+        notifPermBtn.textContent = "Not Supported";
         notifPermBtn.disabled = true;
+        testNotifBtn.classList.add("hidden");
+        notifPrompt.classList.remove("show");
         return;
       }
-      if (Notification.permission === "granted") {
-        notifPermBtn.textContent = "Notifications Allowed";
+
+      const perm = Notification.permission;
+
+      if (perm === "granted") {
+        notifPermBtn.textContent = "✅ Notifications ON";
         notifPermBtn.classList.add("badge-ok");
-      } else if (Notification.permission === "denied") {
-        notifPermBtn.textContent = "Blocked in Browser Settings";
+        notifPermBtn.classList.remove("badge-danger");
+        testNotifBtn.classList.remove("hidden");
+        notifPrompt.classList.remove("show");
+      } else if (perm === "denied") {
+        notifPermBtn.textContent = "🚫 Blocked (Browser Settings)";
+        notifPermBtn.classList.add("badge-danger");
+        notifPermBtn.classList.remove("badge-ok");
+        testNotifBtn.classList.add("hidden");
+        notifPrompt.classList.remove("show");
       } else {
-        notifPermBtn.textContent = "Allow Browser Notifications";
+        notifPermBtn.textContent = "🔔 Allow Notifications";
+        notifPermBtn.classList.remove("badge-ok", "badge-danger");
+        testNotifBtn.classList.add("hidden");
+        // Show prompt only if user hasn't dismissed it
+        if (!localStorage.getItem(LOCAL_KEYS.NOTIF_PROMPT_DISMISSED)) {
+          notifPrompt.classList.add("show");
+        }
       }
     }
 
-    notifPermBtn.addEventListener("click", async () => {
-      if (!("Notification" in window)) return;
-      const perm = await Notification.requestPermission();
-      refreshNotifStatus();
-      if (perm === "granted") {
-        showBrowserNotification("Notifications Enabled", "Ab aap ko messages aur updates ki real-time notification milegi.");
+    async function requestNotificationPermission(silent = false) {
+      if (!("Notification" in window)) return "unsupported";
+      if (Notification.permission === "granted") return "granted";
+      if (Notification.permission === "denied") return "denied";
+
+      try {
+        const perm = await Notification.requestPermission();
+        refreshNotifStatus();
+        if (perm === "granted") {
+          // Ensure SW is ready
+          if ("serviceWorker" in navigator) {
+            try {
+              swRegistration = await navigator.serviceWorker.ready;
+            } catch (_) {}
+          }
+          if (!silent) {
+            showBrowserNotification(
+              "✅ Notifications Enabled",
+              "Ab aap ko search results, chat messages, aur admin updates ki real-time notifications milengi.",
+              ""
+            );
+          }
+        }
+        return perm;
+      } catch (e) {
+        return "denied";
       }
+    }
+
+    notifPermBtn.addEventListener("click", () => requestNotificationPermission(false));
+    testNotifBtn.addEventListener("click", () => {
+      showBrowserNotification(
+        "🔔 Test Notification",
+        "Agar yeh dikh rahi hai to notifications perfectly kaam kar rahi hain! Time: " + new Date().toLocaleTimeString(),
+        ""
+      );
     });
 
+    document.getElementById("notifPromptAllow").addEventListener("click", () => requestNotificationPermission(false));
+    document.getElementById("notifPromptLater").addEventListener("click", () => {
+      notifPrompt.classList.remove("show");
+      localStorage.setItem(LOCAL_KEYS.NOTIF_PROMPT_DISMISSED, "1");
+    });
+
+    // Core notification function
     function showBrowserNotification(title, body, msgId = "") {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
-      if (msgId && msgId === lastNotifiedId) return;
+      if (!("Notification" in window) || Notification.permission !== "granted") return false;
+      if (msgId && msgId === lastNotifiedId) return false;
       if (msgId) {
         lastNotifiedId = msgId;
         localStorage.setItem(LOCAL_KEYS.LAST_NOTIF, msgId);
       }
+
+      const options = {
+        body: body || "",
+        tag: msgId || "portal-alert-" + Date.now(),
+        renotify: true,
+        requireInteraction: false,
+        icon: "data:image/svg+xml;utf8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="48" fill="#38bdf8"/>
+            <text x="50" y="68" font-size="50" text-anchor="middle">📱</text>
+          </svg>`
+        ),
+        badge: "data:image/svg+xml;utf8," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="48" fill="#38bdf8"/>
+          </svg>`
+        )
+      };
+
+      // Prefer service worker notification (more reliable)
       if (swRegistration && swRegistration.showNotification) {
-        swRegistration.showNotification(title, { body, tag: msgId || "portal-alert", renotify: true });
-      } else {
-        try {
-          const n = new Notification(title, { body, tag: msgId || "portal-alert", renotify: true });
-          n.onclick = () => { window.focus(); n.close(); };
-        } catch (_) {}
+        return swRegistration.showNotification(title, options).then(() => true).catch(() => {
+          try { new Notification(title, options); return true; } catch (_) { return false; }
+        });
+      }
+      try {
+        const n = new Notification(title, options);
+        n.onclick = () => { window.focus(); n.close(); };
+        setTimeout(() => { try { n.close(); } catch (_) {} }, 7000);
+        return true;
+      } catch (_) {
+        return false;
       }
     }
 
+    // ============================================================
+    // 🔔 DETECT NEW INCOMING MESSAGES
+    // ============================================================
     function checkForNewIncomingMessages(prevThreads, nextThreads) {
       const session = getSession();
       const guestPhone = document.getElementById("guestChatPhone")?.value.trim();
@@ -401,7 +521,11 @@
           const lastMsg = msgs[msgs.length - 1];
           const prevMsgs = prevThreads?.[phone]?.messages || [];
           if (lastMsg && lastMsg.sender === "user" && msgs.length > prevMsgs.length) {
-            showBrowserNotification(`Message from ${thread.userName || phone}`, lastMsg.text, lastMsg.id);
+            showBrowserNotification(
+              `💬 Message from ${thread.userName || phone}`,
+              lastMsg.text,
+              lastMsg.id
+            );
           }
         }
       } else {
@@ -411,7 +535,11 @@
           const lastMsg = msgs[msgs.length - 1];
           const prevMsgs = prevThreads?.[activePhone]?.messages || [];
           if (lastMsg && lastMsg.sender === "admin" && msgs.length > prevMsgs.length) {
-            showBrowserNotification("Admin Notification", lastMsg.text, lastMsg.id);
+            showBrowserNotification(
+              "💬 Admin Notification",
+              lastMsg.text,
+              lastMsg.id
+            );
           }
         }
       }
@@ -529,6 +657,7 @@
       renderGuestChat(phone);
       signupForm.reset();
       showMsg(msgEl, "Request Admin Panel mein save ho gayi hai.", "ok");
+      showBrowserNotification("📝 Signup Request Sent", `${name} (${phone}) — Admin approval ka intezar karein.`, "");
     });
 
     loginForm.addEventListener("submit", async (e) => {
@@ -545,6 +674,7 @@
         setSession({ role: "admin", name: "Admin", phone: ADMIN_AUTH.phone });
         await loadAppState();
         syncUI();
+        showBrowserNotification("🔐 Admin Logged In", "Welcome back, Admin!", "");
         return;
       }
 
@@ -565,6 +695,7 @@
 
       setSession({ role: "user", name: user.name, phone: user.phone, expiresAt: user.expiresAt });
       syncUI();
+      showBrowserNotification("✅ Logged In", `Welcome, ${user.name}!`, "");
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -666,6 +797,7 @@
           document.getElementById("guestChatPhone").value = expiredPhone;
           renderGuestChat(expiredPhone);
           showMsg(document.getElementById("loginMsg"), "Login Expired! Admin se contact karein.", "error");
+          showBrowserNotification("⏰ Login Expired", "Aap ka login time khatam ho gaya hai. Admin se contact karein.", "");
           return;
         }
         timerBadge.textContent = formatRemaining(left);
@@ -716,7 +848,6 @@
       syncServiceWorkerWatch();
     }
 
-    // Multiple / Single Records Card Renderer
     function renderFilteredRecords(records, fetchedTime, query) {
       const container = document.getElementById("resultContainer");
       const listContainer = document.getElementById("filteredRecordsContainer");
@@ -776,6 +907,14 @@
         renderFilteredRecords(records, new Date().toLocaleTimeString(), query);
         showMsg(msgEl, `${records.length} record(s) load aur cloud mein save ho gaye.`, "ok");
 
+        // 🔔 SEARCH SUCCESS NOTIFICATION
+        const first = records[0];
+        showBrowserNotification(
+          `✅ ${records.length} Record(s) Found`,
+          `${first.number || query} — ${first.name || "N/A"}\nNetwork: ${first.network || "N/A"}`,
+          ""
+        );
+
         const stamp = new Date().toLocaleString();
         records.forEach((r) => {
           state.adminRecords.unshift({
@@ -790,6 +929,8 @@
         renderUserHistory(session.phone);
       } catch (err) {
         showMsg(msgEl, err.message, "error");
+        // 🔔 SEARCH ERROR NOTIFICATION
+        showBrowserNotification("❌ Search Failed", err.message || "Kuch galat ho gaya.", "");
       } finally {
         btn.disabled = false;
         btn.textContent = "Search";
@@ -883,6 +1024,7 @@
       await saveAppState();
       input.value = "";
       renderAdminThreads();
+      showBrowserNotification("✅ Reply Sent", `Reply bhej di gayi ${phone} ko.`, "");
     };
 
     window.deleteThread = async function (phone) {
@@ -944,6 +1086,7 @@
       state.users = state.users.map((u) => u.phone === phone ? { ...u, status: "approved", expiresAt: Date.now() + amount * mult, durationLabel: `${amount} ${unit}` } : u);
       await saveAppState();
       renderAdminUsers();
+      showBrowserNotification("✅ Access Granted", `${phone} ko ${amount} ${unit} ka access mil gaya.`, "");
     };
 
     window.expireNow = async function (phone) {
@@ -1027,11 +1170,18 @@
 
     (async function init() {
       refreshNotifStatus();
+
+      // Register service worker for notifications
       if ("serviceWorker" in navigator) {
         try {
           swRegistration = await navigator.serviceWorker.register("./sw.js");
-        } catch (_) {}
+          await navigator.serviceWorker.ready;
+          swRegistration = await navigator.serviceWorker.ready;
+        } catch (err) {
+          console.warn("SW registration failed:", err);
+        }
       }
+
       await loadAppState();
       syncUI();
       startBackgroundSync();
